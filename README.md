@@ -6,7 +6,7 @@
 - 圖檔（`site/assets/*.jpg|png`）是二進位檔，直接上傳 Cloudflare Pages，原檔在盒子 `/workspace/zhaowu-hall/site/`。
 - 測試用網址參數：`?demo=1` 模擬多人工作、`?theme=day|evening|night` 指定時段。
 
-## 版面（Muse 樓閣空間）
-- `site/index.html`：純靜態（無 React／Babel 執行時）。場景是 Meta 美術 `assets/bg-pavilion.jpg`，三層七間房（room-hall／workshop／study／observatory／review／harbor／rest）疊上可點選熱區；鏡頭用 CSS 緩動。
-- 只畫「正在工作」的同事，其餘在左側「待命名單」。目前是名字徽章；之後把圖放進 `site/assets/` 即自動換上（檔名 `char-<id>.png`，id：baize codex antigravity workbuddy gemini deepseek grok kimi manus ima yuanbao metaai chatgpt arena venice；貓皇 `cat-emperor.png`）。
-- 資料流程不變：Pages Worker 約 5 分鐘計算 `/status.json`，頁面每 60 秒讀取；`?demo=1` 假資料、`?theme=day|evening|night`。
+## 版面（樓閣首屏）
+- `site/index.html`：純靜態。首屏就是完整的 Meta 樓閣剖面 `assets/bg-pavilion.jpg`（七間房都入鏡）；頂欄只留招牌與更新圓點，「需要你」是右上角紅色數字徽章，點角色或房間才出一小卡。
+- 只畫正在工作的同事（米白／玉綠剪影，輕呼吸）；把 `char-<id>.png` 或 `cat-emperor.png` 放進 `site/assets/` 即自動換圖（id：baize codex antigravity workbuddy gemini deepseek grok kimi manus ima yuanbao metaai chatgpt arena venice）。
+- 資料流程不變：Pages Worker 約 5 分鐘計算 `/status.json`，頁面每 60 秒讀取；`?demo=1` 假資料。主題跟雪梨時間走，亦可用 `?theme=day|evening|night`。
