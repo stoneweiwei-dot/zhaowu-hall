@@ -7,6 +7,6 @@
 - 測試用網址參數：`?demo=1` 模擬多人工作、`?theme=day|evening|night` 指定時段。
 
 ## 版面（樓閣首屏）
-- `site/index.html`：純靜態。首屏就是完整的 Meta 樓閣剖面 `assets/bg-pavilion.jpg`（七間房都入鏡）；頂欄只留招牌與更新圓點，「需要你」是右上角紅色數字徽章，點角色或房間才出一小卡。
+- `site/index.html`：純靜態。首屏就是完整的 Meta 樓閣剖面 `assets/bg-pavilion.jpg`（七間房都入鏡；手機直式撐滿頂欄以下、可左右滑）；頂欄只留招牌與更新圓點，「需要你」是右上角紅色數字徽章，點角色或房間才出一小卡。
 - 只畫正在工作的同事（米白／玉綠剪影，輕呼吸）；把 `char-<id>.png` 或 `cat-emperor.png` 放進 `site/assets/` 即自動換圖（id：baize codex antigravity workbuddy gemini deepseek grok kimi manus ima yuanbao metaai chatgpt arena venice）。
 - 資料流程不變：Pages Worker 約 5 分鐘計算 `/status.json`，頁面每 60 秒讀取；`?demo=1` 假資料。主題跟雪梨時間走，亦可用 `?theme=day|evening|night`。
