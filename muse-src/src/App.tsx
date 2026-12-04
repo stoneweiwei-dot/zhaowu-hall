@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import bgUrl from "./assets/00a7bd1d3c109b28-bg-pavilion.png";
 
 const DATA = {
   updatedAt: "06:53",
@@ -14,13 +15,7 @@ const DATA = {
   ]
 };
 
-type SavedNeed = { id: string; title: string };
-
-/* Meta records API → no-op so the page never depends on the artifact host */
-async function callRecords(action: string, _args: Record<string, unknown>) {
-  if (action === "records.list") return { records: [] as { id: string; value?: { title?: string } }[] };
-  return {};
-}
+type Agent = (typeof DATA.agents)[number];
 
 type MuseData = typeof DATA;
 const DEMO = typeof location !== "undefined" && /[?&]demo=1/.test(location.search);
@@ -73,177 +68,172 @@ function fromLive(d: { updatedAt?: string; chars?: Record<string, { doing?: stri
 }
 const EMPTY: MuseData = { updatedAt: "", latest: [{ time: "", text: "" }], needYou: [], agents: [] };
 
-type Agent = (typeof DATA.agents)[number];
-type RoomKey = "hall" | "workshop" | "study" | "observatory" | "review" | "harbor" | "rest";
 
-const ROOM_LABEL: Record<RoomKey, string> = {
-  observatory: "觀星台",
-  rest: "休息室",
-  study: "文房",
-  review: "驗收室",
-  workshop: "工坊",
-  hall: "總管堂",
-  harbor: "發布港",
+const POS: Record<string, { left: string; top: string }> = {
+  metaai: { left: "48%", top: "18%" },
+  gemini: { left: "24%", top: "51%" },
+  codex: { left: "18%", top: "84%" },
+  antigravity: { left: "28%", top: "85%" },
+  baize: { left: "46%", top: "84%" },
+  workbuddy: { left: "79%", top: "90%" },
 };
 
-function AgentFigure({ agent }: { agent: Agent }) {
-  const robe =
-    agent.id === "baize" ? "#fffaf0" :
-    agent.id === "codex" ? "#2f6b55" :
-    agent.id === "antigravity" ? "#bf3b2c" :
-    agent.id === "gemini" ? "#f7ead0" :
-    agent.id === "workbuddy" ? "#2f6b55" :
-    "#a9cfc3";
-  const robeDark =
-    agent.id === "baize" ? "#e8dcb8" :
-    agent.id === "codex" ? "#173f31" :
-    agent.id === "antigravity" ? "#8e241a" :
-    agent.id === "gemini" ? "#c69a2b" :
-    agent.id === "workbuddy" ? "#bf3b2c" :
-    "#6fa99a";
-  const hair = agent.id === "antigravity" ? "#173f31" : agent.id === "gemini" ? "#6a4b18" : "#22392e";
+function Face({ cx = 45 }: { cx?: number }) {
   return (
-    <svg viewBox="0 0 80 100" className="h-auto w-full" role="img" aria-label={agent.name}>
-      {agent.id === "antigravity" && (
+    <g>
+      <ellipse cx={cx - 20} cy={42} rx={5.2} ry="3" fill="#f2a49a" opacity=".8" />
+      <ellipse cx={cx + 20} cy={42} rx={5.2} ry="3" fill="#f2a49a" opacity=".8" />
+      <ellipse cx={cx - 11} cy={36} rx="3.3" ry="4" fill="#22392e" />
+      <ellipse cx={cx + 11} cy={36} rx="3.3" ry="4" fill="#22392e" />
+      <circle cx={cx - 9.8} cy={34.4} r="1.25" fill="#fff" />
+      <circle cx={cx + 12.2} cy={34.4} r="1.25" fill="#fff" />
+      <path d={`M ${cx - 15} 28 Q ${cx - 11} 25.5 ${cx - 7} 28`} fill="none" stroke="#8a4b2d" strokeWidth="1.1" strokeLinecap="round" />
+      <path d={`M ${cx + 7} 28 Q ${cx + 11} 25.5 ${cx + 15} 28`} fill="none" stroke="#8a4b2d" strokeWidth="1.1" strokeLinecap="round" />
+      <path d={`M ${cx - 5} 46 Q ${cx} 50 ${cx + 5} 46`} fill="none" stroke="#8a4b2d" strokeWidth="1.5" strokeLinecap="round" />
+      <path d={`M ${cx - 1.5} 40 Q ${cx} 42 ${cx + 1.5} 40`} fill="none" stroke="#d9b78f" strokeWidth="1" strokeLinecap="round" />
+    </g>
+  );
+}
+
+function AgentFigure({ agent }: { agent: Agent }) {
+  const isBaize = agent.id === "baize";
+  const isCodex = agent.id === "codex";
+  const isAnti = agent.id === "antigravity";
+  const isGemini = agent.id === "gemini";
+  const isBuddy = agent.id === "workbuddy";
+  const robe = isBaize ? "#fffaf0" : isCodex ? "#2f6b55" : isAnti ? "#bf3b2c" : isGemini ? "#fff6d8" : isBuddy ? "#2f6b55" : "#a9cfc3";
+  const robeDark = isBaize ? "#e8dcb8" : isCodex ? "#173f31" : isAnti ? "#8e241a" : isGemini ? "#c69a2b" : isBuddy ? "#bf3b2c" : "#6fa99a";
+  const hair = isGemini ? "#6a4b18" : isAnti ? "#173f31" : "#22392e";
+  return (
+    <svg viewBox="0 0 90 120" className="block h-full w-auto drop-shadow-[0_3px_2px_rgba(23,63,49,.18)]" role="img" aria-label={agent.name}>
+      {isAnti && (
+        <g fill="#f0d67c" stroke="#c69a2b" strokeWidth=".7">
+          <path d="M6 12 L8 18 L14 18 L9 21 L11 27 L6 23 L1 27 L3 21 L-2 18 L4 18 Z" transform="translate(2,0)" />
+          <path d="M76 6 L78 11 L83 11 L79 14 L80 19 L76 16 L72 19 L73 14 L69 11 L74 11 Z" />
+          <circle cx="84" cy="34" r="2.4" /><circle cx="4" cy="42" r="1.8" />
+        </g>
+      )}
+      {/* hair back / accessories */}
+      {isBaize && (
+        <g stroke="#c69a2b" strokeWidth="2.2" strokeLinecap="round" fill="#fffaf0">
+          <path d="M32 22 Q26 8 34 10 Q31 16 34 20 Z" /><path d="M58 22 Q64 8 56 10 Q59 16 56 20 Z" />
+          <circle cx="34" cy="10" r="2.4" fill="#f0d67c" /><circle cx="56" cy="10" r="2.4" fill="#f0d67c" />
+        </g>
+      )}
+      {isGemini && (
         <g fill="#c69a2b">
-          <path d="M9 8 L11 13 L16 13 L12 16 L13 21 L9 18 L5 21 L6 16 L2 13 L7 13 Z" />
-          <path d="M68 2 L70 7 L75 7 L71 10 L72 15 L68 12 L64 15 L65 10 L61 7 L66 7 Z" />
-          <circle cx="73" cy="27" r="2.2" /><circle cx="4" cy="30" r="1.8" />
+          <circle cx="24" cy="14" r="8" /><circle cx="66" cy="14" r="8" />
+          <circle cx="24" cy="14" r="3" fill="#fffaf0" /><circle cx="66" cy="14" r="3" fill="#fffaf0" />
+          <circle cx="24" cy="14" r="1.2" fill="#bf3b2c" /><circle cx="66" cy="14" r="1.2" fill="#bf3b2c" />
         </g>
       )}
-      {/* hair / accessories behind head */}
-      {agent.id === "baize" && (
-        <g stroke="#c69a2b" strokeWidth="2.4" strokeLinecap="round" fill="none">
-          <path d="M27 20 Q23 7 30 8" /><path d="M53 20 Q57 7 50 8" />
-        </g>
-      )}
-      {agent.id === "gemini" && (
-        <g fill="#c69a2b"><circle cx="20" cy="13" r="7" /><circle cx="60" cy="13" r="7" /><circle cx="20" cy="13" r="2.6" fill="#fffaf0" /><circle cx="60" cy="13" r="2.6" fill="#fffaf0" /></g>
-      )}
+      {isCodex && <path d="M20 26 Q45 6 70 26 L70 16 Q45 -2 20 16 Z" fill="#173f31" />}
+      {isBuddy && <path d="M24 16 Q45 4 66 16 L66 10 Q45 -2 24 10 Z" fill="#173f31" />}
       {/* head */}
-      <circle cx="40" cy="30" r="24" fill="#ffe9c9" stroke="#d9b78f" strokeWidth="1" />
-      <path d="M17 28 Q18 10 40 9 Q62 10 63 28 Q60 18 52 15 Q57 24 53 24 Q50 13 40 12 Q30 13 27 24 Q23 24 28 15 Q20 18 17 28 Z" fill={hair} />
-      {agent.id === "codex" && <path d="M18 22 Q40 4 62 22 L62 15 Q40 -2 18 15 Z" fill="#173f31" />}
-      {/* face */}
-      <ellipse cx="31" cy="32" rx="2.6" ry="3.2" fill="#22392e" />
-      <ellipse cx="49" cy="32" rx="2.6" ry="3.2" fill="#22392e" />
-      <circle cx="32" cy="31" r="1" fill="#fff" /><circle cx="50" cy="31" r="1" fill="#fff" />
-      <ellipse cx="24" cy="40" rx="4.5" ry="2.8" fill="#f3a99a" opacity=".85" />
-      <ellipse cx="56" cy="40" rx="4.5" ry="2.8" fill="#f3a99a" opacity=".85" />
-      <path d="M34 42 Q40 47 46 42" fill="none" stroke="#8a4b2d" strokeWidth="1.8" strokeLinecap="round" />
-      <path d="M37 37 Q40 39 43 37" fill="none" stroke="#d9b78f" strokeWidth="1.2" strokeLinecap="round" />
+      <circle cx="45" cy="35" r="28" fill="#ffe9c9" stroke="#d9b78f" strokeWidth="1" />
+      <path d={`M19 33 Q20 12 45 11 Q70 12 71 33 Q68 21 59 17 Q64 27 59 27 Q56 15 45 14 Q34 15 31 27 Q26 27 31 17 Q22 21 19 33 Z`} fill={hair} />
+      {isBaize && <circle cx="45" cy="13" r="3.6" fill="#c69a2b" stroke="#8a6b17" strokeWidth=".7" />}
+      {isGemini && <path d="M39 10 Q45 5 51 10 Q45 13 39 10 Z" fill="#bf3b2c" />}
+      <Face />
       {/* robe */}
-      <path d="M24 54 Q40 47 56 54 L62 84 Q40 92 18 84 Z" fill={robe} stroke={robeDark} strokeWidth="1.4" />
-      <path d="M40 52 L33 62 L40 70 L47 62 Z" fill={robeDark} opacity=".9" />
-      <path d="M25 68 Q40 76 55 68" fill="none" stroke="#c69a2b" strokeWidth="1.6" />
-      <path d="M18 84 Q40 92 62 84 L62 89 Q40 97 18 89 Z" fill={robeDark} />
-      {/* arms + props */}
-      {agent.id === "codex" && (
+      <path d="M28 62 Q45 54 62 62 L70 102 Q45 110 20 102 Z" fill={robe} stroke={robeDark} strokeWidth="1.4" />
+      <path d="M45 60 L36 71 L45 80 L54 71 Z" fill={robeDark} opacity=".92" />
+      <path d="M45 60 L45 80" stroke="#f0d67c" strokeWidth="1" />
+      <path d="M28 76 Q45 84 62 76" fill="none" stroke="#c69a2b" strokeWidth="1.6" />
+      <path d="M32 84 Q45 90 58 84" fill="none" stroke={robeDark} strokeWidth="1" opacity=".6" />
+      {/* belt */}
+      <path d="M22 88 Q45 96 68 88 L68 93 Q45 101 22 93 Z" fill={robeDark} />
+      <circle cx="45" cy="92" r="3.2" fill="#f0d67c" stroke="#c69a2b" strokeWidth=".8" />
+      {/* pattern dots */}
+      <g fill="#c69a2b" opacity={isGemini ? ".9" : ".65"}>
+        <circle cx="31" cy="70" r="1.3" /><circle cx="59" cy="70" r="1.3" /><circle cx="31" cy="81" r="1.1" /><circle cx="59" cy="81" r="1.1" />
+      </g>
+      {isBaize && (
         <g>
-          <rect x="54" y="58" width="13" height="22" rx="2" fill="#f1e7c8" stroke="#c69a2b" />
-          <path d="M57 62 H64 M57 67 H64 M57 72 H62" stroke="#2f6b55" strokeWidth="1.3" />
-          <circle cx="40" cy="80" r="3" fill="#bf3b2c" />
+          <circle cx="45" cy="68" r="4.2" fill="#f0d67c" stroke="#c69a2b" strokeWidth="1" />
+          <circle cx="45" cy="68" r="1.6" fill="#bf3b2c" />
+          <path d="M38 98 Q45 102 52 98" fill="none" stroke="#c69a2b" strokeWidth="1.2" />
         </g>
       )}
-      {agent.id === "workbuddy" && (
+      {/* sleeves + props */}
+      {isCodex && (
         <g>
-          <line x1="58" y1="88" x2="58" y2="48" stroke="#8a6b17" strokeWidth="2" />
-          <path d="M58 48 L74 54 L58 61 Z" fill="#bf3b2c" />
-          <circle cx="66" cy="55" r="1.6" fill="#f0d67c" />
+          <rect x="58" y="66" width="15" height="26" rx="3" fill="#f1e7c8" stroke="#c69a2b" strokeWidth="1" />
+          <path d="M61 71 H70 M61 76 H70 M61 81 H68" stroke="#2f6b55" strokeWidth="1.2" />
+          <circle cx="45" cy="100" r="2.6" fill="#bf3b2c" />
+        </g>
+      )}
+      {isAnti && (
+        <g fill="#f0d67c" stroke="#c69a2b" strokeWidth=".6">
+          <circle cx="68" cy="72" r="4" /><circle cx="22" cy="72" r="3" />
+        </g>
+      )}
+      {isGemini && <g fill="#bf3b2c"><circle cx="31" cy="78" r="2.2" /><circle cx="59" cy="78" r="2.2" /></g>}
+      {isBuddy && (
+        <g>
+          <line x1="64" y1="100" x2="64" y2="56" stroke="#8a6b17" strokeWidth="2" />
+          <path d="M64 56 L81 63 L64 70 Z" fill="#bf3b2c" />
+          <circle cx="72" cy="63" r="1.6" fill="#f0d67c" />
         </g>
       )}
       {agent.id === "metaai" && (
         <g>
-          <rect x="52" y="56" width="20" height="8" rx="4" fill="#173f31" transform="rotate(-18 62 60)" />
-          <circle cx="71" cy="53" r="5" fill="#f0d67c" stroke="#c69a2b" />
-          <line x1="62" y1="64" x2="58" y2="76" stroke="#8a6b17" strokeWidth="2" />
+          <rect x="58" y="64" width="22" height="9" rx="4.5" fill="#173f31" transform="rotate(-14 69 68)" />
+          <circle cx="80" cy="60" r="5.4" fill="#f0d67c" stroke="#c69a2b" strokeWidth="1" />
+          <line x1="66" y1="74" x2="62" y2="86" stroke="#8a6b17" strokeWidth="2" />
         </g>
       )}
-      {agent.id === "baize" && (
-        <g>
-          <circle cx="40" cy="63" r="4" fill="#f0d67c" stroke="#c69a2b" strokeWidth="1.2" />
-          <circle cx="40" cy="63" r="1.5" fill="#bf3b2c" />
-        </g>
-      )}
-      {agent.id === "gemini" && (
-        <g fill="#bf3b2c"><circle cx="28" cy="70" r="2.4" /><circle cx="52" cy="70" r="2.4" /></g>
-      )}
+      {/* shoes */}
+      <path d="M28 104 Q34 110 40 106 L40 102 L28 102 Z" fill="#173f31" />
+      <path d="M62 104 Q56 110 50 106 L50 102 L62 102 Z" fill="#173f31" />
     </svg>
   );
 }
 
-function Cat() {
+function CatFigure() {
   return (
-    <svg viewBox="0 0 92 76" className="h-auto w-full" role="img" aria-label="阿 biu">
+    <svg viewBox="0 0 92 92" className="block h-full w-auto drop-shadow-[0_3px_2px_rgba(23,63,49,.18)]" role="img" aria-label="阿 biu">
       <g className="cat-tail">
-        <path d="M14 58 Q2 56 6 42 Q9 32 18 36" fill="none" stroke="#7d90a0" strokeWidth="8" strokeLinecap="round" />
-        <path d="M6 42 Q9 32 18 36" fill="none" stroke="#9db0bf" strokeWidth="3" strokeLinecap="round" />
+        <path d="M14 68 Q2 66 6 50 Q9 38 20 42" fill="none" stroke="#7d90a0" strokeWidth="9" strokeLinecap="round" />
+        <path d="M6 50 Q9 38 20 42" fill="none" stroke="#9db0bf" strokeWidth="3.4" strokeLinecap="round" />
       </g>
-      <ellipse cx="46" cy="62" rx="28" ry="13" fill="#8498a8" />
-      <path d="M20 26 L16 7 L33 17 Z" fill="#7d90a0" /><path d="M72 26 L76 7 L59 17 Z" fill="#7d90a0" />
-      <path d="M23 22 L22 14 L29 18 Z" fill="#f2b8b0" /><path d="M69 22 L70 14 L63 18 Z" fill="#f2b8b0" />
-      <circle cx="46" cy="31" r="26" fill="#8b9dab" />
-      <ellipse cx="46" cy="34" rx="19" ry="16" fill="#a7b8c4" />
-      <ellipse cx="34" cy="30" rx="5.2" ry="6" fill="#f0a83c" stroke="#7a4b10" strokeWidth=".8" />
-      <ellipse cx="58" cy="30" rx="5.2" ry="6" fill="#f0a83c" stroke="#7a4b10" strokeWidth=".8" />
-      <circle cx="34" cy="30" r="2" fill="#22392e" /><circle cx="58" cy="30" r="2" fill="#22392e" />
-      <circle cx="35" cy="28" r="1" fill="#fff" /><circle cx="59" cy="28" r="1" fill="#fff" />
-      <ellipse cx="25" cy="39" rx="4" ry="2.6" fill="#f0a8a0" opacity=".8" /><ellipse cx="67" cy="39" rx="4" ry="2.6" fill="#f0a8a0" opacity=".8" />
-      <path d="M43 39 Q46 41 49 39" fill="none" stroke="#5b3a2d" strokeWidth="1.4" strokeLinecap="round" />
-      <path d="M41 44 Q46 47 51 44" fill="none" stroke="#5b3a2d" strokeWidth="1.4" strokeLinecap="round" />
-      <path d="M40 36 L46 40 L52 36" fill="#e9a09a" />
-      {/* crown */}
-      <path d="M35 8 L39 1 L46 6 L53 1 L57 8 L57 11 L35 11 Z" fill="#c69a2b" stroke="#8a6b17" strokeWidth=".8" />
-      <circle cx="46" cy="7" r="1.6" fill="#bf3b2c" />
-      {/* collar */}
-      <path d="M28 52 Q46 59 64 52 L64 56 Q46 63 28 56 Z" fill="#bf3b2c" />
-      <circle cx="46" cy="60" r="2.6" fill="#f0d67c" stroke="#c69a2b" />
-      <path d="M20 33 Q13 35 9 32 M72 33 Q79 35 83 32" stroke="#e8eef2" strokeWidth="1.2" strokeLinecap="round" fill="none" />
+      <ellipse cx="46" cy="74" rx="29" ry="14" fill="#8498a8" />
+      <path d="M20 32 L16 10 L34 21 Z" fill="#7d90a0" /><path d="M72 32 L76 10 L58 21 Z" fill="#7d90a0" />
+      <path d="M23 28 L22 18 L30 23 Z" fill="#f2b8b0" /><path d="M69 28 L70 18 L62 23 Z" fill="#f2b8b0" />
+      <circle cx="46" cy="38" r="27" fill="#8b9dab" />
+      <ellipse cx="46" cy="42" rx="20" ry="17" fill="#a7b8c4" />
+      <ellipse cx="33" cy="37" rx="5.6" ry="6.4" fill="#f0a83c" stroke="#7a4b10" strokeWidth=".8" />
+      <ellipse cx="59" cy="37" rx="5.6" ry="6.4" fill="#f0a83c" stroke="#7a4b10" strokeWidth=".8" />
+      <circle cx="33" cy="37" r="2.1" fill="#22392e" /><circle cx="59" cy="37" r="2.1" fill="#22392e" />
+      <circle cx="34" cy="35" r="1.1" fill="#fff" /><circle cx="60" cy="35" r="1.1" fill="#fff" />
+      <ellipse cx="24" cy="47" rx="4.2" ry="2.8" fill="#f0a8a0" opacity=".85" /><ellipse cx="68" cy="47" rx="4.2" ry="2.8" fill="#f0a8a0" opacity=".85" />
+      <path d="M42 46 L46 49 L50 46" fill="#e9a09a" stroke="#5b3a2d" strokeWidth=".8" />
+      <path d="M40 53 Q46 57 52 53" fill="none" stroke="#5b3a2d" strokeWidth="1.4" strokeLinecap="round" />
+      <path d="M18 40 Q10 42 5 38 M74 40 Q82 42 87 38 M19 46 Q12 47 7 45 M73 46 Q80 47 85 45" stroke="#e8eef2" strokeWidth="1.2" strokeLinecap="round" fill="none" />
+      <path d="M34 12 L38 3 L46 9 L54 3 L58 12 L58 16 L34 16 Z" fill="#c69a2b" stroke="#8a6b17" strokeWidth=".8" />
+      <circle cx="46" cy="11" r="1.8" fill="#bf3b2c" />
+      <path d="M28 62 Q46 70 64 62 L64 67 Q46 75 28 67 Z" fill="#bf3b2c" />
+      <circle cx="46" cy="71" r="2.8" fill="#f0d67c" stroke="#c69a2b" />
+      <ellipse cx="32" cy="74" rx="5" ry="4" fill="#a7b8c4" /><ellipse cx="60" cy="74" rx="5" ry="4" fill="#a7b8c4" />
     </svg>
   );
 }
 
-function Furniture({ room }: { room: RoomKey }) {
-  if (room === "observatory") return (
-    <div className="pointer-events-none absolute inset-x-1 top-7 flex items-end justify-between px-1">
-      <svg viewBox="0 0 60 38" className="h-8 w-12 opacity-90"><rect x="28" y="18" width="4" height="18" fill="#8a6b17"/><rect x="20" y="30" width="20" height="4" fill="#8a6b17"/><rect x="10" y="4" width="34" height="10" rx="5" fill="#173f31" transform="rotate(-18 27 9)"/><circle cx="43" cy="3" r="4" fill="#f0d67c" stroke="#c69a2b"/></svg>
-      <span className="text-[16px] leading-none text-[#c69a2b]">✦</span>
-      <svg viewBox="0 0 34 30" className="h-7 w-7"><path d="M17 2 L20 12 L30 12 L22 18 L25 28 L17 22 L9 28 L12 18 L4 12 L14 12 Z" fill="#f0d67c" stroke="#c69a2b"/></svg>
-    </div>
-  );
-  if (room === "rest") return (
-    <div className="pointer-events-none absolute inset-x-2 top-9 flex items-end justify-center">
-      <svg viewBox="0 0 64 36" className="h-8 w-14"><rect x="4" y="16" width="56" height="12" rx="6" fill="#d9c99a" stroke="#8a6b17"/><rect x="4" y="10" width="14" height="12" rx="4" fill="#f0d67c"/><rect x="52" y="12" width="8" height="22" fill="#8a6b17"/><circle cx="48" cy="14" r="6" fill="#fffaf0" stroke="#c69a2b"/></svg>
-    </div>
-  );
-  if (room === "study") return (
-    <div className="pointer-events-none absolute inset-x-1 top-7 flex items-start justify-between px-1">
-      <svg viewBox="0 0 50 42" className="h-9 w-10"><rect x="5" y="24" width="40" height="4" fill="#8a6b17"/><rect x="10" y="28" width="4" height="10" fill="#8a6b17"/><rect x="36" y="28" width="4" height="10" fill="#8a6b17"/><rect x="14" y="14" width="18" height="11" rx="2" fill="#fffaf0" stroke="#c69a2b"/><path d="M17 17 H29 M17 21 H27" stroke="#2f6b55" strokeWidth="1.2"/></svg>
-      <svg viewBox="0 0 28 44" className="h-9 w-5"><rect x="4" y="2" width="20" height="40" rx="3" fill="#f1e7c8" stroke="#c69a2b"/><path d="M9 10 H19 M9 16 H19 M9 22 H16" stroke="#173f31" strokeWidth="1.2"/></svg>
-    </div>
-  );
-  if (room === "review") return (
-    <div className="pointer-events-none absolute inset-x-2 top-8 flex items-center justify-center gap-1">
-      <svg viewBox="0 0 44 32" className="h-7 w-9"><rect x="3" y="3" width="38" height="26" rx="2" fill="#fffaf0" stroke="#c69a2b"/><path d="M10 9 H34 M10 14 H28 M10 19 H32" stroke="#2f6b55" strokeWidth="1.4"/><circle cx="32" cy="22" r="5" fill="none" stroke="#bf3b2c" strokeWidth="1.6"/></svg>
-      <span className="grid h-5 w-5 place-items-center rounded-full bg-[#bf3b2c] text-[10px] font-black text-white">1</span>
-    </div>
-  );
-  if (room === "workshop") return (
-    <div className="pointer-events-none absolute inset-x-1 top-7 flex items-start justify-between px-1">
-      <svg viewBox="0 0 44 34" className="h-7 w-9"><rect x="4" y="18" width="36" height="5" fill="#8a6b17"/><path d="M8 18 L22 4 L36 18 Z" fill="#c69a2b"/><circle cx="22" cy="14" r="2" fill="#fffaf0"/></svg>
-      <svg viewBox="0 0 30 30" className="h-6 w-6"><circle cx="15" cy="15" r="12" fill="#f0d67c" stroke="#c69a2b"/><path d="M15 7 V15 L21 19" stroke="#173f31" strokeWidth="1.6" fill="none"/></svg>
-    </div>
-  );
-  if (room === "harbor") return (
-    <div className="pointer-events-none absolute inset-x-2 top-7 flex items-end justify-center gap-1">
-      <svg viewBox="0 0 52 34" className="h-7 w-10"><path d="M4 12 Q26 28 48 12 L44 22 Q26 32 8 22 Z" fill="#2f6b55"/><line x1="26" y1="4" x2="26" y2="18" stroke="#8a6b17" strokeWidth="2"/><path d="M26 4 L38 10 L26 13 Z" fill="#bf3b2c"/></svg>
-      <svg viewBox="0 0 22 24" className="h-6 w-5"><circle cx="11" cy="10" r="7" fill="none" stroke="#8a6b17" strokeWidth="2.4"/><path d="M5 17 L11 22 L17 17" fill="none" stroke="#8a6b17" strokeWidth="2.4"/></svg>
-    </div>
-  );
+function ScrollCard({ children, onClose, label }: { children: React.ReactNode; onClose: () => void; label: string }) {
   return (
-    <div className="pointer-events-none absolute inset-x-2 top-7 flex items-start justify-between px-1">
-      <svg viewBox="0 0 30 34" className="h-8 w-6"><rect x="10" y="4" width="10" height="22" rx="4" fill="#bf3b2c"/><path d="M10 10 H20 M10 16 H20" stroke="#f0d67c" strokeWidth="1.4"/><circle cx="15" cy="2" r="2" fill="#c69a2b"/></svg>
-      <svg viewBox="0 0 42 30" className="h-7 w-9"><rect x="3" y="12" width="36" height="5" fill="#8a6b17"/><rect x="6" y="17" width="4" height="9" fill="#8a6b17"/><rect x="32" y="17" width="4" height="9" fill="#8a6b17"/><rect x="12" y="6" width="18" height="8" rx="2" fill="#fffaf0" stroke="#c69a2b"/></svg>
+    <div className="fixed inset-0 z-50 overflow-y-auto pt-[max(1rem,var(--safe-area-inset-top))] pb-6" role="dialog" aria-modal="true" aria-label={label}>
+      <div className="flex min-h-full items-end justify-center px-4 sm:items-center">
+        <button aria-label="關閉" onClick={onClose} className="fixed inset-0 bg-[#173f31]/20" />
+        <div className="relative w-full max-w-[360px]">
+          <div className="flex justify-between px-2"><span className="block h-3 w-8 rounded-full bg-gradient-to-b from-[#f0d67c] to-[#8a6b17] shadow" /><span className="block h-3 w-8 rounded-full bg-gradient-to-b from-[#f0d67c] to-[#8a6b17] shadow" /></div>
+          <div className="relative rounded-[16px] border border-[#c69a2b] bg-[#fffaf0]/98 p-4 shadow-[0_18px_40px_rgba(47,107,85,.22)]">
+            <span className="absolute left-3 top-3 grid h-7 w-7 rotate-3 place-items-center rounded-[4px] bg-[#bf3b2c] font-song text-[14px] font-black text-[#fffaf0]">昭</span>
+            <button onClick={onClose} className="absolute right-3 top-3 rounded-full bg-[#eee2ba] px-2.5 py-1 text-xs font-bold text-[#173f31]">關閉</button>
+            {children}
+          </div>
+          <div className="flex justify-between px-2"><span className="block h-3 w-8 rounded-full bg-gradient-to-b from-[#f0d67c] to-[#8a6b17] shadow" /><span className="block h-3 w-8 rounded-full bg-gradient-to-b from-[#f0d67c] to-[#8a6b17] shadow" /></div>
+        </div>
+      </div>
     </div>
   );
 }
@@ -251,14 +241,8 @@ function Furniture({ room }: { room: RoomKey }) {
 export default function App() {
   const [selected, setSelected] = useState<Agent | null>(null);
   const [needOpen, setNeedOpen] = useState(false);
-  const [savedNeed, setSavedNeed] = useState<SavedNeed[]>([]);
-  const [newTitle, setNewTitle] = useState("");
-  const [saving, setSaving] = useState(false);
-  const [saveError, setSaveError] = useState<string | null>(null);
-  const [saveMessage, setSaveMessage] = useState<string | null>(null);
-  const [loadError, setLoadError] = useState<string | null>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const [data, setData] = useState<MuseData>(DEMO ? DATA : EMPTY);
-
   useEffect(() => {
     if (DEMO) return;
     let stop = false;
@@ -282,200 +266,95 @@ export default function App() {
     document.addEventListener("visibilitychange", onVis);
     return () => { stop = true; clearInterval(id); document.removeEventListener("visibilitychange", onVis); };
   }, []);
-
-  async function reloadRecords() {
-    const data = await callRecords("records.list", { collection: "need_items" });
-    const records = Array.isArray(data?.records) ? data.records : [];
-    const parsed: SavedNeed[] = [];
-    for (const r of records) {
-      const v = (r as { id: string; value?: { title?: unknown } }).value;
-      if (typeof v?.title === "string") parsed.push({ id: r.id, title: v.title });
-    }
-    setSavedNeed(parsed);
-  }
+  const latest = data.latest[0] || { time: "", text: "" };
+  const working = data.agents.filter((a) => a.status === "work");
 
   useEffect(() => {
-    let cancelled = false;
-    reloadRecords().catch((e) => { if (!cancelled) setLoadError(e instanceof Error ? e.message : String(e)); });
-    return () => { cancelled = true; };
+    const el = stageRef.current;
+    if (el) el.scrollLeft = Math.max(0, (el.scrollWidth - el.clientWidth) * 0.32);
   }, []);
 
-  async function addNeedItem() {
-    const title = newTitle.trim();
-    if (!title) { setSaveError("請輸入標題"); return; }
-    setSaving(true);
-    setSaveError(null);
-    setSaveMessage(null);
-    try {
-      await callRecords("records.create", { collection: "need_items", value: { title }, idempotency_key: `need-${Date.now()}-${title}` });
-      await reloadRecords();
-      setNewTitle("");
-      setSaveMessage("已新增");
-    } catch (e) {
-      setSaveError(e instanceof Error ? e.message : String(e));
-    }
-    setSaving(false);
-  }
-
-  async function removeNeedItem(id: string) {
-    try {
-      await callRecords("records.delete", { collection: "need_items", id });
-      await reloadRecords();
-    } catch (e) {
-      setSaveError(e instanceof Error ? e.message : String(e));
-    }
-  }
-
-  const needCount = data.needYou.length + savedNeed.length;
-  const working = data.agents.filter((a) => a.status === "work");
-  const agentsIn = (room: RoomKey) => working.filter((a) => a.room === room);
-  const latest = data.latest[0] || { time: "", text: "" };
-
   return (
-    <div data-safe-area-inset-root style={{ boxSizing: "border-box", paddingTop: "var(--safe-area-inset-top)" }} className="min-h-[100dvh] w-full overflow-x-clip bg-[#f8f2dd] paper-texture">
+    <div data-safe-area-inset-root style={{ boxSizing: "border-box", paddingTop: "var(--safe-area-inset-top)" }} className="relative flex h-[100dvh] w-full flex-col overflow-hidden bg-[#f8f2dd]">
       <style>{`
-        @keyframes breathe { 0%,100%{ transform:scale(1)} 50%{ transform:scale(1.03)} }
-        @keyframes walk { 0%,100%{ transform:translateX(-6px)} 50%{ transform:translateX(7px)} }
-        @keyframes tailWag { 0%,100%{ transform:rotate(0deg)} 50%{ transform:rotate(5deg)} }
+        @keyframes breathe { 0%,100%{ transform:translate(-50%,-100%) scale(1)} 50%{ transform:translate(-50%,-100%) scale(1.04)} }
         @keyframes blinkDot { 0%,100%{ opacity:1; transform:scale(1)} 50%{ opacity:.45; transform:scale(.75)} }
-        @keyframes floatCloud { 0%,100%{ transform:translateX(-6px)} 50%{ transform:translateX(6px)} }
-        .breathe{ animation:breathe 2.6s ease-in-out infinite; transform-origin:50% 100%; }
-        .walk{ animation:walk 3.6s ease-in-out infinite alternate; }
-        .cat-tail{ animation:tailWag 2.8s ease-in-out infinite; transform-origin:16px 58px; }
+        @keyframes tailWag { 0%,100%{ transform:rotate(0deg)} 50%{ transform:rotate(4deg)} }
+        .breathe{ animation:breathe 2.8s ease-in-out infinite; transform-origin:50% 100%; }
         .blink-dot{ animation:blinkDot 1.8s ease-in-out infinite; }
-        .float-cloud{ animation:floatCloud 5s ease-in-out infinite; }
+        .cat-tail{ animation:tailWag 2.8s ease-in-out infinite; transform-origin:16px 66px; }
       `}</style>
 
-      <div className="mx-auto flex min-h-[100dvh] w-full max-w-[440px] flex-col px-2 pb-2 sm:px-3">
-        {/* Header */}
-        <header className="relative shrink-0 pt-2">
-          <div className="flex items-start justify-between gap-2">
-            <div className="flex min-w-0 items-center gap-2">
-              <div className="relative shrink-0 overflow-hidden rounded-[8px] border-2 border-[#8a6b17] bg-gradient-to-b from-[#f7df72] to-[#c69a2b] px-2.5 py-1.5 shadow-[0_3px_0_#8a6b17]">
-                <div className="font-song text-[16px] font-black leading-none tracking-wide text-[#173f31]">昭梧 Official</div>
-                <div className="mt-0.5 text-center text-[11px] font-bold tracking-[0.34em] text-[#173f31]">運營監控</div>
-              </div>
-              <div className="grid h-9 w-9 shrink-0 rotate-3 place-items-center rounded-[5px] bg-[#bf3b2c] font-song text-[18px] font-black text-[#fffaf0] shadow">昭</div>
-              <div className="min-w-0">
-                <div className="text-[11px] font-bold text-[#8a7a56]">更新 {data.updatedAt}</div>
-                <div className="mt-0.5 text-[10px] text-[#8a7a56]">天庭運轉中</div>
-              </div>
-            </div>
-            <button onClick={() => setNeedOpen(true)} className="flex shrink-0 items-center gap-1 rounded-full bg-[#bf3b2c] px-2.5 py-1.5 text-[12px] font-bold text-white shadow active:scale-95">
-              需要你 <span className="grid h-5 min-w-5 place-items-center rounded-full bg-white px-1 text-[12px] font-black text-[#bf3b2c]">{data.needYou.length}</span>
+      {/* top translucent rice-paper overlay */}
+      <div className="pointer-events-none absolute left-[10px] right-[10px] top-[calc(var(--safe-area-inset-top)+10px)] z-30">
+        <div className="rounded-[14px] border border-[#c69a2b]/80 bg-[#fffaf0]/80 shadow-[0_8px_24px_rgba(198,154,43,.22)] backdrop-blur-md">
+          <div className="flex items-center gap-2 px-2.5 py-1.5">
+            <span className="grid h-6 w-6 shrink-0 rotate-3 place-items-center rounded-[4px] bg-[#bf3b2c] font-song text-[13px] font-black text-[#fffaf0]">昭</span>
+            <h1 className="min-w-0 flex-1 truncate font-song text-[15px] font-black leading-none text-[#c69a2b]">昭梧 Official <span className="text-[12px] text-[#173f31]">運營監控</span></h1>
+            <span className="shrink-0 text-[11px] font-bold text-[#6c6248]">更新 {data.updatedAt}</span>
+            <button onClick={() => setNeedOpen(true)} className="pointer-events-auto flex shrink-0 items-center gap-1 rounded-full bg-[#bf3b2c] px-2 py-1 text-[11px] font-bold text-white shadow active:scale-95">
+              需要你 <span className="grid h-4 min-w-4 place-items-center rounded-full bg-white px-1 text-[11px] font-black text-[#bf3b2c]">{data.needYou.length}</span>
             </button>
           </div>
-          <div className="mt-2 flex items-center gap-2 rounded-full border border-[#e2d3a4] bg-[#fffaf0]/90 px-3 py-1.5">
-            <span className="blink-dot h-2 w-2 shrink-0 rounded-full bg-[#c69a2b]" />
-            <p className="truncate text-[12px] font-bold text-[#173f31]"><span className="mr-1 text-[#8a6b17]">{latest.time}</span>{latest.text}</p>
+          <div className="flex items-center gap-2 border-t border-[#c69a2b]/30 px-2.5 py-1">
+            <span className="blink-dot h-1.5 w-1.5 shrink-0 rounded-full bg-[#c69a2b]" />
+            <p className="truncate text-[11px] font-bold text-[#173f31]"><span className="mr-1 text-[#8a6b17]">{latest.time}</span><span className="[overflow-wrap:anywhere]">{latest.text}</span></p>
           </div>
-        </header>
-
-        {/* Building */}
-        <main className="relative mt-2 flex min-h-[620px] flex-1 flex-col">
-          {/* Roof */}
-          <div className="relative z-20 shrink-0">
-            <div className="mx-auto h-3 w-[94%] rounded-t-[10px] bg-gradient-to-b from-[#f0d67c] to-[#c69a2b] shadow-sm" />
-            <div className="relative mx-auto h-7 w-full bg-[#2f6b55] [clip-path:polygon(0_100%,8%_0,92%_0,100%_100%)]">
-              <div className="absolute inset-x-[8%] top-0 h-[6px] bg-[#c69a2b]" />
-              <div className="absolute inset-x-[12%] top-[10px] flex justify-between px-1"><span className="text-[9px] text-[#f0d67c]">◆</span><span className="text-[9px] text-[#f0d67c]">◆</span><span className="text-[9px] text-[#f0d67c]">◆</span><span className="text-[9px] text-[#f0d67c]">◆</span></div>
-            </div>
-            <div className="mx-auto -mt-0.5 h-2.5 w-[96%] bg-[#c69a2b]" />
-            <div className="float-cloud absolute -top-1 left-1 h-3 w-10 rounded-full bg-white/90" />
-            <div className="float-cloud absolute -top-2 right-2 h-2.5 w-8 rounded-full bg-white/80" style={{ animationDelay: ".8s" }} />
-          </div>
-
-          <div className="relative flex flex-1 flex-col overflow-hidden rounded-b-[16px] border-x-[6px] border-b-[6px] border-[#8a6b17] bg-[#f8f2dd] shadow-[0_18px_40px_rgba(47,107,85,.16)]">
-            {/* 3F */}
-            <section aria-label="三樓" className="grid flex-1 grid-cols-12 border-b-[5px] border-[#8a6b17]">
-              <Room room="observatory" agents={agentsIn("observatory")} onSelect={setSelected} span="col-span-8 border-r-[5px] border-[#bf3b2c]" />
-              <Room room="rest" agents={agentsIn("rest")} onSelect={setSelected} span="col-span-4" />
-            </section>
-            {/* 2F */}
-            <section aria-label="二樓" className="grid flex-1 grid-cols-2 border-b-[5px] border-[#8a6b17]">
-              <Room room="study" agents={agentsIn("study")} onSelect={setSelected} span="border-r-[5px] border-[#bf3b2c]" />
-              <Room room="review" agents={agentsIn("review")} onSelect={setSelected} span="" />
-            </section>
-            {/* 1F */}
-            <section aria-label="一樓" className="grid flex-1 grid-cols-12">
-              <Room room="workshop" agents={agentsIn("workshop")} onSelect={setSelected} span="col-span-3 border-r-[5px] border-[#bf3b2c]" />
-              <Room room="hall" agents={agentsIn("hall")} onSelect={setSelected} span="col-span-6 border-r-[5px] border-[#bf3b2c]" cat />
-              <Room room="harbor" agents={agentsIn("harbor")} onSelect={setSelected} span="col-span-3" />
-            </section>
-
-            {/* floor labels strip */}
-            <div className="pointer-events-none absolute right-1 top-1 z-10 flex flex-col gap-1 text-[9px] font-bold text-[#8a7a56]"><span>3F</span><span className="mt-[58px]">2F</span><span className="mt-[58px]">1F</span></div>
-          </div>
-
-          {/* base */}
-          <div className="mx-auto h-3 w-[102%] shrink-0 rounded-b-lg bg-[#8a6b17]" />
-          <div className="mx-auto -mt-1 flex w-full shrink-0 justify-between px-3 text-[10px] font-bold text-[#8a7a56]"><span>● 點小人看任務</span><span>阿 biu 在總管堂</span></div>
-        </main>
+        </div>
       </div>
 
-      {/* Selected agent card */}
+      {/* stage */}
+      <div ref={stageRef} className="stage flex-1 overflow-x-auto overflow-y-hidden bg-[#f8f2dd]">
+        <div className="scene relative h-full w-max">
+          <img src={bgUrl} alt="昭梧文曲殿樓閣" className="block h-full w-auto max-w-none" />
+          {working.map((agent) => {
+            const p = POS[agent.id];
+            if (!p) return null;
+            return (
+              <div key={agent.id} className="breathe absolute z-10" style={{ left: p.left, top: p.top }}>
+                <button onClick={() => setSelected(agent)} aria-label={`查看${agent.name}`} className="relative block h-[64px] w-[64px] active:scale-95 sm:h-[74px] sm:w-[74px]">
+                  <span className="absolute -bottom-1 left-1/2 h-[6px] w-[78%] -translate-x-1/2 rounded-[50%] bg-[#173f31]/20 blur-[2px]" />
+                  <span className="relative block h-full w-full"><AgentFigure agent={agent} /></span>
+                  <span className="absolute -bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-[#c69a2b]/60 bg-[#fffaf0]/90 px-1.5 py-px text-[9px] font-bold text-[#173f31]">{agent.name}</span>
+                </button>
+              </div>
+            );
+          })}
+          <div className="breathe absolute z-10" style={{ left: "56%", top: "86%" }}>
+            <div className="relative h-[56px] w-[56px] sm:h-[64px] sm:w-[64px]">
+              <span className="absolute -bottom-1 left-1/2 h-[6px] w-[86%] -translate-x-1/2 rounded-[50%] bg-[#173f31]/20 blur-[2px]" />
+              <span className="relative block h-full w-full"><CatFigure /></span>
+              <span className="absolute -bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-[#c69a2b]/60 bg-[#fffaf0]/90 px-1.5 py-px text-[9px] font-bold text-[#173f31]">阿 biu</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
       {selected && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center overflow-y-auto pt-[max(1rem,var(--safe-area-inset-top))]" role="dialog" aria-modal="true" aria-label={`${selected.name}任務`}>
-          <button aria-label="關閉" onClick={() => setSelected(null)} className="absolute inset-0 bg-[#173f31]/20" />
-          <div className="relative mb-5 w-[min(360px,calc(100vw-2rem))] animate-rise rounded-[18px] border-2 border-[#c69a2b] bg-[#fffaf0] p-3 shadow-2xl">
-            <div className="flex items-center gap-3">
-              <span className="w-12 shrink-0"><AgentFigure agent={selected} /></span>
-              <div className="min-w-0"><div className="font-song text-[18px] font-black text-[#173f31]">{selected.name}</div><p className="mt-0.5 text-[13px] leading-5 text-[#6c6248] [overflow-wrap:anywhere]">{selected.name} · {selected.task}</p></div>
-              <button onClick={() => setSelected(null)} className="ml-auto shrink-0 rounded-full bg-[#eee2ba] px-2 py-1 text-xs font-bold">關閉</button>
+        <ScrollCard onClose={() => setSelected(null)} label={`${selected.name}任務`}>
+          <div className="flex items-center gap-3 pl-8 pt-1">
+            <span className="h-[64px] w-[48px] shrink-0"><AgentFigure agent={selected} /></span>
+            <div className="min-w-0">
+              <div className="font-song text-[18px] font-black text-[#173f31]">{selected.name}</div>
+              <p className="mt-1 text-[13px] leading-5 text-[#6c6248] [overflow-wrap:anywhere]">{selected.name} · {selected.task}</p>
             </div>
           </div>
-        </div>
+        </ScrollCard>
       )}
 
-      {/* NeedYou */}
       {needOpen && (
-        <div className="fixed inset-0 z-50 overflow-y-auto pt-[max(1rem,var(--safe-area-inset-top))] pb-6" role="dialog" aria-modal="true" aria-label="需要你">
-          <div className="flex min-h-full items-center justify-center px-4">
-            <button aria-label="關閉" onClick={() => setNeedOpen(false)} className="fixed inset-0 bg-[#173f31]/25" />
-            <div className="relative w-full max-w-[360px] rounded-[18px] border-2 border-[#bf3b2c] bg-[#fffaf0] p-4 shadow-2xl">
-              <div className="flex items-center justify-between"><h2 className="font-song text-[19px] font-black text-[#173f31]">需要你 <span className="text-[#bf3b2c]">{data.needYou.length}</span></h2><button onClick={() => setNeedOpen(false)} className="rounded-full bg-[#eee2ba] px-2.5 py-1 text-xs font-bold">關閉</button></div>
-              <div className="mt-3 space-y-2">
-                {data.needYou.map((n) => (
-                  <a key={n.title} href={n.url} target="_blank" rel="noopener" className="flex items-center justify-between gap-2 rounded-xl border border-[#e2d3a4] bg-white px-3 py-3 text-left">
-                    <span className="min-w-0 text-[14px] font-bold leading-5 text-[#173f31] [overflow-wrap:anywhere]">{n.title}</span>
-                    <span className="shrink-0 text-[12px] font-bold text-[#bf3b2c]">查看 →</span>
-                  </a>
-                ))}
-              </div>
-            </div>
+        <ScrollCard onClose={() => setNeedOpen(false)} label="需要你">
+          <h2 className="pl-8 pt-1 font-song text-[18px] font-black text-[#173f31]">需要你 <span className="text-[#bf3b2c]">{data.needYou.length}</span></h2>
+          <div className="mt-3 space-y-2">
+            {data.needYou.map((n) => (
+              <a key={n.title} href={n.url} target="_blank" rel="noopener" className="flex items-center justify-between gap-2 rounded-xl border border-[#e2d3a4] bg-white px-3 py-3 text-left">
+                <span className="min-w-0 text-[14px] font-bold leading-5 text-[#173f31] [overflow-wrap:anywhere]">{n.title}</span>
+                <span className="shrink-0 text-[12px] font-bold text-[#bf3b2c]">查看 →</span>
+              </a>
+            ))}
           </div>
-        </div>
+        </ScrollCard>
       )}
-    </div>
-  );
-}
-
-function Room({ room, agents, onSelect, span, cat = false }: { room: RoomKey; agents: Agent[]; onSelect: (a: Agent) => void; span: string; cat?: boolean }) {
-  return (
-    <div className={`relative flex min-h-[170px] flex-col overflow-hidden bg-[#dff0e6] ${span}`}>
-      <div className="absolute inset-x-0 top-0 z-10 flex justify-center">
-        <span className="rounded-b-[8px] border border-t-0 border-[#8a6b17] bg-[#f0d67c] px-2 py-[3px] text-[11px] font-black leading-none text-[#173f31] shadow-sm">{ROOM_LABEL[room]}</span>
-      </div>
-      <div className="absolute inset-x-0 bottom-0 h-[26px] bg-[#e8d9a5] shadow-[inset_0_2px_0_#c69a2b]" />
-      <Furniture room={room} />
-      <div className="relative z-10 mt-auto flex items-end justify-center gap-0 px-0.5 pb-[16px]">
-        {agents.map((a) => (
-          <div key={a.id} className="walk" style={{ animationDuration: a.id === "codex" ? "3.2s" : a.id === "antigravity" ? "4s" : "3.6s" }}>
-            <button onClick={() => onSelect(a)} aria-label={`查看${a.name}`} className={`breathe block w-[52px] active:scale-95 sm:w-[58px] ${a.room === "workshop" ? "w-[44px] sm:w-[48px]" : ""} ${a.room === "hall" ? "w-[58px] sm:w-[64px]" : ""}`}>
-              <AgentFigure agent={a} />
-              <span className="mt-[-4px] block truncate text-center text-[9px] font-bold text-[#173f31] [overflow-wrap:anywhere]">{a.name}</span>
-            </button>
-          </div>
-        ))}
-        {agents.length === 0 && <div className="pb-4 text-center text-[10px] text-[#8a7a56]">靜候中</div>}
-      </div>
-      {cat && (
-        <div className="breathe pointer-events-none absolute bottom-[10px] left-1/2 z-20 w-[68px] -translate-x-[8px] sm:w-[76px]">
-          <Cat />
-          <div className="mt-[-4px] text-center text-[10px] font-black text-[#173f31]">阿 biu</div>
-        </div>
-      )}
-      {cat && <div className="pointer-events-none absolute bottom-[44px] left-1/2 z-10 h-8 w-10 -translate-x-1/2 rounded-full bg-[#c69a2b]/20 blur-[2px]" />}
     </div>
   );
 }
