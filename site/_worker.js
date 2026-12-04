@@ -8,35 +8,49 @@ async function getJson(url, headers = {}) {
   if (!r.ok) throw new Error(url + " " + r.status);
   return r.json();
 }
+function parseAtom(xml) {
+  const out = [];
+  for (const m of xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)) {
+    const e = m[1];
+    const sha = (e.match(/Grit::Commit\/([0-9a-f]{40})/) || [])[1];
+    const title = ((e.match(/<title>\s*([\s\S]*?)\s*<\/title>/) || [])[1] || "").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&#39;/g, "'").replace(/&quot;/g, '"');
+    const at = (e.match(/<updated>([^<]+)<\/updated>/) || [])[1];
+    const num = (title.match(/\(#(\d+)\)\s*$/) || [])[1];
+    if (sha && at) out.push({ sha, title: title.replace(/\s*\(#\d+\)\s*$/, ""), at, num });
+  }
+  return out;
+}
 async function compute() {
-  const gh = { Accept: "application/vnd.github+json" };
-  const [prs, rel, ov] = await Promise.all([
-    getJson(`https://api.github.com/repos/${REPO}/pulls?state=all&sort=updated&direction=desc&per_page=12`, gh),
+  // 主資料源用 Atom（不吃 API 配額）；開啟中的 PR 走 API，額度用完就略過
+  const [atom, rel, ov, prs] = await Promise.all([
+    fetch("https://github.com/" + REPO + "/commits/main.atom", { headers: { "User-Agent": "Mozilla/5.0 zhaowu-hall-worker" }, signal: AbortSignal.timeout(8000) }).then((r) => { if (!r.ok) throw new Error("atom " + r.status); return r.text(); }).then(parseAtom),
     getJson("https://zhao-wu.com/release.json?t=" + Date.now()).catch(() => null),
     getJson(RAW + "main/overrides.json?t=" + Math.floor(Date.now() / 60000)),
+    getJson(`https://api.github.com/repos/${REPO}/pulls?state=open&sort=updated&direction=desc&per_page=8`, { Accept: "application/vnd.github+json" }).catch(() => []),
   ]);
+  if (!atom.length) throw new Error("no commits");
   const chars = ov; delete chars["_說明"];
   const now = Date.now();
-  const open = prs.filter((p) => p.state === "open" && !p.draft && now - Date.parse(p.updated_at) < 24 * 3.6e6);
-  const merged = prs.filter((p) => p.merged_at).sort((a, b) => b.merged_at.localeCompare(a.merged_at));
+  const open = prs.filter((p) => !p.draft && now - Date.parse(p.updated_at) < 24 * 3.6e6);
+  const merged = atom.filter((c) => c.num);
   const lm = merged[0];
-  const mAge = lm ? (now - Date.parse(lm.merged_at)) / 3.6e6 : 1e9;
+  const mAge = lm ? (now - Date.parse(lm.at)) / 3.6e6 : 1e9;
   const isAgy = (p) => /antigravity|agy/i.test(p.head.ref + " " + p.title);
   const cO = open.filter((p) => !isAgy(p)), aO = open.filter(isAgy);
   if (cO.length) chars["Codex"] = { doing: `開 PR #${cO[0].number} ${short(clean(cO[0].title))}`, state: "work" };
-  else if (lm && mAge < 6) chars["Codex"] = { doing: `#${lm.number} 已合併；等命`, state: "review" };
+  else if (lm && mAge < 6) chars["Codex"] = { doing: `#${lm.num} 已合併；等命`, state: "review" };
   if (aO.length) chars["Antigravity"] = { doing: `開 PR #${aO[0].number} ${short(clean(aO[0].title))}`, state: "work" };
-  const main = lm ? { sha: lm.merge_commit_sha, commit: { committer: { date: lm.merged_at } } } : null; // 少打一次 API：以最近合併的 PR 代表 main
-  const inSync = !!(main && rel && main.sha === rel.release);
+  const main = atom[0];
+  const inSync = !!(rel && main.sha === rel.release);
   let baize = "派工中";
   if (open.length) baize = `審 PR #${open[0].number}`;
-  else if (main && rel && !inSync && (now - Date.parse(main.commit.committer.date)) / 6e4 < 45) baize = "部署上線中";
+  else if (rel && !inSync && (now - Date.parse(main.at)) / 6e4 < 45) baize = "部署上線中";
   chars["白澤仙君"] = { doing: baize, state: "work" };
   const activity = [];
   for (const p of open.slice(0, 2)) activity.push(`進行中 #${p.number}：${short(clean(p.title), 30)}`);
-  for (const p of merged.slice(0, 3)) activity.push(`已合併 #${p.number}：${short(clean(p.title), 30)}`);
-  if (rel) activity.push(`網站版本 ${rel.release.slice(0, 7)}${main ? (inSync ? "（與 main 同步）" : "（落後 main " + main.sha.slice(0, 7) + "）") : ""}`);
-  return { updatedAt: new Date().toISOString(), source: "live", release: rel ? { sha: rel.release, builtAt: rel.builtAt, mainSha: main?.sha ?? null, inSync } : null, chars, activity };
+  for (const c of merged.slice(0, 3)) activity.push(`已合併 #${c.num}：${short(clean(c.title), 30)}`);
+  if (rel) activity.push(`網站版本 ${rel.release.slice(0, 7)}${inSync ? "（與 main 同步）" : "（落後 main " + main.sha.slice(0, 7) + "）"}`);
+  return { updatedAt: new Date().toISOString(), source: "live", release: rel ? { sha: rel.release, builtAt: rel.builtAt, mainSha: main.sha, inSync } : null, chars, activity };
 }
 const H = { "content-type": "application/json; charset=utf-8", "access-control-allow-origin": "*" };
 export default {
