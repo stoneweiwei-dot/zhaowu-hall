@@ -10,3 +10,7 @@
 - `site/index.html`：純靜態。首屏就是完整的 Meta 樓閣剖面 `assets/bg-pavilion.jpg`（七間房都入鏡；手機直式撐滿頂欄以下、可左右滑）；頂欄只留招牌與更新圓點，「需要你」是右上角紅色數字徽章，點角色或房間才出一小卡。
 - 只畫正在工作的同事（米白／玉綠剪影，輕呼吸）；把 `char-<id>.png` 或 `cat-emperor.png` 放進 `site/assets/` 即自動換圖（id：baize codex antigravity workbuddy gemini deepseek grok kimi manus ima yuanbao metaai chatgpt arena venice）。
 - 資料流程不變：Pages Worker 約 5 分鐘計算 `/status.json`，頁面每 60 秒讀取；`?demo=1` 假資料。主題跟雪梨時間走，亦可用 `?theme=day|evening|night`。
+
+## 版面（Muse v2）
+- 現行列出的首頁是 Muse 設計的靜態打包（`muse-src/`，Vite 建出 `site/index.html` + `site/assets/index-*.js|css`）。舊的樓閣首屏備份在 `site/old-v3.html`。
+- 開場與每 60 秒讀取既有 `/status.json`（抓不到就留上一筆）；`?demo=1` 使用 Muse 原版假資料。
