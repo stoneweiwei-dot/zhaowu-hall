@@ -306,7 +306,7 @@ export default function App() {
       {/* stage */}
       <div ref={stageRef} className="stage flex-1 overflow-x-auto overflow-y-hidden bg-[#f8f2dd]">
         <div className="scene relative h-full w-max">
-          <img src={bgUrl} alt="昭梧文曲殿樓閣" className="block h-full w-auto max-w-none" />
+          <img src={bgUrl} alt="昭梧文曲殿樓閣" className="block h-full w-auto max-w-none" onLoad={() => { const el = stageRef.current; if (el) el.scrollLeft = Math.max(0, (el.scrollWidth - el.clientWidth) * 0.32); }} />
           {working.map((agent) => {
             const p = POS[agent.id];
             if (!p) return null;
