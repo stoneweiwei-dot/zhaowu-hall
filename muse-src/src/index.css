@@ -1,0 +1,45 @@
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root{
+  --paper:#f8f2dd;
+  --paper-2:#f1e7c8;
+  --ink:#22392e;
+  --jade:#2f6b55;
+  --jade-deep:#173f31;
+  --gold:#c69a2b;
+  --gold-light:#f0d67c;
+  --vermilion:#bf3b2c;
+  --line:#d8c690;
+  --surface:#fffaf0;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:#e9dfbd;color:var(--ink);font-family:"Noto Sans TC",system-ui,sans-serif}
+.font-song{font-family:"Noto Serif TC","Songti TC",serif}
+.paper-texture{
+  background-color:var(--paper);
+  background-image:radial-gradient(circle at 18% 12%,rgba(255,255,255,.9) 0 8%,transparent 9%),radial-gradient(circle at 84% 28%,rgba(198,154,43,.12) 0 12%,transparent 13%),linear-gradient(90deg,rgba(120,92,32,.025) 1px,transparent 1px),linear-gradient(0deg,rgba(120,92,32,.025) 1px,transparent 1px);
+  background-size:180px 180px,240px 240px,7px 7px,7px 7px;
+}
+.cloud{position:absolute;border:1px solid rgba(255,255,255,.9);border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.98),rgba(247,238,207,.88));box-shadow:0 10px 24px rgba(47,107,85,.12);filter:blur(.2px)}
+@keyframes drift{0%{transform:translateX(-18px)}50%{transform:translateX(18px)}100%{transform:translateX(-18px)}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes rise{0%{opacity:0;transform:translateY(14px) scale(.9)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes bubble{0%{opacity:0;transform:translateY(8px) scale(.92)}12%{opacity:1;transform:translateY(0) scale(1)}82%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}
+@keyframes spark{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.2)}}
+@keyframes logIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes shimmer{0%{transform:translateX(-120%) skewX(-18deg)}100%{transform:translateX(240%) skewX(-18deg)}}
+@keyframes lantern{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+.animate-rise{animation:rise .5s ease both}
+.animate-floaty{animation:floaty 3.2s ease-in-out infinite}
+.animate-bubble{animation:bubble 4s ease both}
+.animate-log{animation:logIn .45s ease both}
+.shine{position:relative;overflow:hidden}
+.shine:after{content:"";position:absolute;inset:0;width:42%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);animation:shimmer 2.8s ease-in-out infinite}
+.no-scrollbar::-webkit-scrollbar{display:none}
+.no-scrollbar{scrollbar-width:none}
+.task-scroll{scroll-snap-type:x mandatory}
+.task-scroll>*{scroll-snap-align:start}
+button{font-family:inherit}
