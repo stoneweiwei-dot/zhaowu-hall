@@ -297,7 +297,7 @@ function loop(now){
 requestAnimationFrame(loop);
 
 // ---- 資料：每 60 秒讀取 status.json；失敗時保留上一筆，絕不卡住 ----
-const DATA_URLS=["https://raw.githubusercontent.com/stoneweiwei-dot/zhaowu-hall/data/status.json","status.json"];
+const DATA_URLS=["status.json","https://raw.githubusercontent.com/stoneweiwei-dot/zhaowu-hall/data/status.json"];
 const fmt=new Intl.DateTimeFormat("zh-TW",{timeZone:"Australia/Sydney",year:"numeric",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",hour12:false});
 let data=null;
 function applyData(d){
