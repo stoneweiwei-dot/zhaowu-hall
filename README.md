@@ -1,6 +1,7 @@
 # zhaowu-hall 昭梧天庭文曲殿・即時看板
-- `site/`：靜態頁＋`_worker.js`（Cloudflare Pages 進階模式：`/status.json` 即時計算並快取 5 分鐘，失敗退回排程檔）。輸出目錄 `site`，無建置指令。頁面每 60 秒讀一次，失敗時沿用上一筆。
-- `scripts/build-status.mjs` + `.github/workflows/status.yml`：每 15 分鐘產生 status.json，強制推到 `data` 分支（不觸發 Pages 建置）。
-- `overrides.json`：固定狀態（手動維護）。Codex／Antigravity／白澤仙君會依主倉庫 PR 自動覆蓋。
-- 只讀取公開的 stoneweiwei-dot/zhaowu 與 zhao-wu.com/release.json，不寫入主倉庫。
-- 圖檔（`sprites/*.png`、`hall-bg.jpg`）是二進位檔，直接上傳到 Cloudflare Pages，原檔留在盒子 `/workspace/zhaowu-hall/site/`，不放在此倉庫。
+- `site/index.html`：靜態頁（像素房間＋右側團隊與動態；日／晚／夜依雪梨時間自動切換）。每 60 秒讀 `/status.json`，失敗時沿用上一筆。
+- `site/_worker.js`：Cloudflare Pages 進階模式。`/status.json` 即時計算（快取 5 分鐘）：昭梧主程式庫最近合併、開啟中的 PR（＝「需要你」）、main 檢查結果、zhao-wu.com/release.json。GitHub 限流時沿用上次的「需要你」。
+- `scripts/build-status.mjs` + `.github/workflows/status.yml`：備援排程（每 15 分鐘），用同一個 compute() 產生 status.json 推到 `data` 分支。
+- `overrides.json`：固定狀態與手動「需要你」事項（needs）。Codex／Antigravity／白澤仙君會依 PR 自動覆蓋。
+- 圖檔 `site/assets/px/*.png`（像素角色）是二進位檔，直接上傳 Cloudflare Pages，原檔在盒子 `/workspace/zhaowu-hall/site/`。
+- 測試用網址參數：`?demo=1` 模擬多人工作、`?theme=day|evening|night` 指定時段。
