@@ -5,171 +5,381 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>昭梧天庭文曲殿・即時看板</title>
 <style>
-:root{--paper:#F4EFE4;--jade:#2F6F5E;--teal:#7BAF9E;--navy:#1B365D;--red:#C23A2B;--gold:#C9A227}
+:root{--page:#0B1730;--panel:#12254A;--panel2:#1B3563;--ink:#E8EEF8;--muted:#8FA6C9;--line:#2F4F86;--lbbg:rgba(8,18,40,.82);--lbink:#E8EEF8;--jade:#4FB59A;--gold:#E3B341;--red:#E0554A;--teal:#6CC4B2;--sky:#5B9BD5}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--paper);color:var(--navy);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
-body{min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:12px 8px 28px}
-h1{font-size:18px;margin:4px 0 2px;letter-spacing:3px;color:var(--jade)}
-#bar{font-size:13px;margin:0 0 10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center}
-#dot{width:9px;height:9px;border-radius:50%;background:var(--jade);display:inline-block}
-#dot.stale{background:var(--gold)} #dot.old{background:var(--red)}
-#stage{width:100%;display:flex;justify-content:center}
-#wrap{position:relative;width:min(100%,520px,calc((100vh - 90px)/1.1));aspect-ratio:1/1.1;overflow:hidden;border-radius:14px;background:var(--paper) url(assets/bg.jpg) 85% 50%/auto 100% no-repeat;box-shadow:0 2px 14px rgba(27,54,93,.15)}
-.ch{position:absolute;transform-origin:50% 100%;pointer-events:none;opacity:0;transition:opacity 1.6s ease;will-change:transform,left,top}
-.ch.on{opacity:1}
-.ch img{display:block;height:100%;width:auto;image-rendering:auto}
-.ch img.px{image-rendering:pixelated}
-.lab{position:absolute;transform:translateX(-50%);text-align:center;padding:3px 8px;border-radius:12px;white-space:nowrap;pointer-events:none;color:var(--navy);line-height:1.3;opacity:0;transition:opacity 1.6s ease;border:1px solid rgba(201,162,39,.45);background:rgba(255,252,245,.82);z-index:70}
-.lab.on{opacity:1}
-.lab b{display:block;font-weight:700}
-.lab span{opacity:.85}
-.lab.idle span{opacity:.55}
-#feed{width:100%;max-width:430px;margin-top:12px;font-size:13px;line-height:1.7}
-#feed h2{font-size:14px;margin:0 0 4px;color:var(--jade);letter-spacing:2px}
-#feed div{border-left:3px solid var(--gold);padding:2px 8px;margin:3px 0;background:rgba(255,252,245,.7)}
-#foot{font-size:11px;opacity:.6;margin-top:10px}
+html,body{margin:0;background:var(--page);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;transition:background .8s,color .8s}
+body{min-height:100vh;padding:10px 10px 30px}
+#app{max-width:1360px;margin:0 auto}
+#top{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:10px}
+#top h1{font-size:17px;margin:0;letter-spacing:2px;color:var(--ink)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:3px 10px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.pill b{color:var(--ink);font-size:13px}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:var(--muted);flex:none}
+#cnts{display:flex;flex-wrap:wrap;gap:6px}
+#spacer{flex:1}
+#theme{display:flex;gap:2px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:2px}
+#theme button{font:inherit;font-size:12px;border:0;background:none;color:var(--muted);padding:3px 10px;border-radius:999px;cursor:pointer}
+#theme button.on{background:var(--panel2);color:var(--ink)}
+#upd.stale .dot{background:var(--gold)} #upd.old .dot{background:var(--red)}
+#layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:12px;align-items:start}
+#stage{position:relative}
+#rooms{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:222px 222px minmax(210px,auto);gap:10px}
+.room{position:relative;border-radius:10px;border:2px solid var(--line);background:var(--panel);overflow:hidden;min-width:0}
+.room canvas{position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none}
+.room canvas.bg{z-index:0}
+.room canvas.front{z-index:6}
+.rh{position:absolute;left:6px;top:6px;z-index:8;display:flex;align-items:center;gap:8px;font-size:12px}
+.rt{background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:2px 8px;font-weight:700;color:var(--ink);letter-spacing:1px}
+.rs{color:var(--muted);font-size:11px;background:var(--panel);border:1px solid var(--line);padding:1px 6px;border-radius:4px}.rs:empty{display:none}
+.info{position:absolute;right:8px;top:8px;z-index:8;font-size:11px;line-height:1.45;text-align:right;background:var(--lbbg);color:var(--lbink);border:1px solid var(--gold);border-radius:5px;padding:3px 8px;max-width:58%}
+.info.bad{border-color:var(--red)} .info b{color:var(--gold)}
+.r-hq{grid-area:1/1/2/5}.r-lab{grid-area:1/5/2/9}.r-needs{grid-area:1/9/2/11}.r-wait{grid-area:1/11/2/13}
+.r-wen{grid-area:2/1/3/4}.r-star{grid-area:2/4/3/7}.r-rev{grid-area:2/7/3/10}.r-port{grid-area:2/10/3/13}
+.r-lounge{grid-area:3/1/4/13}
+.r-needs{border-color:var(--red);box-shadow:0 0 0 1px rgba(224,85,74,.35)}
+.r-needs .rt{border-color:var(--red);color:#fff;background:#8E2F28}
+.pn{position:absolute;left:8px;right:8px;top:38px;bottom:8px;z-index:8;overflow:auto;font-size:12px}
+.nd{border-left:3px solid var(--red);background:rgba(224,85,74,.12);padding:4px 8px;margin-bottom:6px;border-radius:0 5px 5px 0;line-height:1.4}
+.nd b{display:block;color:var(--ink)} .nd span{color:var(--muted);font-size:11px}
+.nd a{color:inherit;text-decoration:none}
+.ok{color:var(--muted);text-align:center;margin-top:24px;font-size:12px;line-height:1.7}
+.ok i{display:block;font-style:normal;color:var(--jade);font-size:20px}
+.wr{display:flex;align-items:center;gap:8px;margin-bottom:8px;opacity:.9}
+.wr canvas{position:static;width:28px;height:36px;flex:none}
+.wr span{display:block;line-height:1.3} .wr small{color:var(--muted);font-size:10.5px}
+#chars,#labels{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+#chars{z-index:5}#labels{z-index:9}
+.ch{position:absolute;transform-origin:50% 100%;will-change:transform,left,top}
+.ch img{display:block;height:100%;width:auto}
+.lb{position:absolute;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2px;white-space:nowrap}
+.nm{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;background:var(--lbbg);color:var(--lbink);padding:1px 6px;border-radius:4px;border:1px solid rgba(255,255,255,.12)}
+.nm i{width:7px;height:7px;display:inline-block;flex:none}
+.tg{font-size:9.5px;padding:0 6px;border-radius:4px;max-width:96px;overflow:hidden;text-overflow:ellipsis;background:var(--lbbg);color:var(--muted);border:1px solid transparent}
+.tg.work{color:var(--gold);border-color:rgba(227,179,65,.55)} .tg.review{color:var(--teal);border-color:rgba(108,196,178,.55)} .tg.need{color:var(--red);border-color:var(--red);filter:brightness(1.35)} .tg.low{color:var(--muted);opacity:.7}
+.lb.lounge .tg{display:none}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:12px}
+.panel h2{margin:0 0 8px;font-size:13px;color:var(--muted);letter-spacing:2px;font-weight:600;display:flex;justify-content:space-between}
+.tm{display:grid;grid-template-columns:12px 1fr auto;gap:2px 8px;padding:6px 0;border-top:1px solid rgba(143,166,201,.14);align-items:center}
+.tm:first-of-type{border-top:0}
+.tm .dot{width:11px;height:11px;border-radius:50%}
+.tm .n{font-size:13px;font-weight:700} .tm .n small{color:var(--muted);font-weight:400;font-size:11px;margin-left:5px}
+.tm .d{grid-column:2/4;font-size:11.5px;color:var(--muted);line-height:1.35}
+.chip{font-size:11px;padding:1px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.chip.work{color:var(--gold);border-color:rgba(227,179,65,.6)} .chip.review{color:var(--teal);border-color:rgba(108,196,178,.6)} .chip.need{color:#ffb3ac;border-color:var(--red)}
+.fi{display:grid;grid-template-columns:48px 8px 1fr;gap:0 8px;font-size:12px;padding:5px 0;border-top:1px solid rgba(143,166,201,.14);line-height:1.4}
+.fi:first-of-type{border-top:0} .fi time{color:var(--muted);font-variant-numeric:tabular-nums} .fi i{width:7px;height:7px;border-radius:50%;margin-top:5px;background:var(--gold)}
+.fi i.deploy{background:var(--jade)} .fi i.pr{background:var(--sky)}
+#foot{font-size:11px;color:var(--muted);text-align:center;margin-top:8px}
+@media (max-width:900px){
+  #layout{grid-template-columns:1fr}
+  #rooms{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:auto;gap:8px}
+  .r-hq,.r-lab,.r-needs,.r-wait,.r-lounge{grid-area:auto;grid-column:span 2}
+  .r-wen,.r-star,.r-rev,.r-port{grid-area:auto}
+  .r-hq,.r-lab,.r-wen,.r-star,.r-rev,.r-port{min-height:214px}
+  .r-needs{min-height:120px} .r-wait{min-height:110px}
+  .r-wait .pn{display:flex;gap:14px;flex-wrap:wrap}
+  .r-lounge{min-height:300px}
+  #top h1{font-size:15px}
+}
 </style>
 </head>
 <body>
-<h1>昭梧天庭文曲殿</h1>
-<div id="bar"><span id="dot"></span><span id="upd">讀取中…</span></div>
-<div id="stage"><div id="wrap"></div></div>
-<div id="feed"><h2>最近動靜</h2><div id="feedBody">讀取中…</div></div>
-<div id="foot">每 60 秒自動重新讀取；資料約每 5 分鐘更新。</div>
+<div id="app">
+ <div id="top">
+  <h1>昭梧天庭文曲殿</h1>
+  <div id="cnts"></div>
+  <div id="spacer"></div>
+  <div id="theme"><button data-t="auto">現在</button><button data-t="day">日</button><button data-t="evening">晚</button><button data-t="night">夜</button></div>
+  <span class="pill" id="upd"><i class="dot"></i><span id="updt">讀取中…</span></span>
+ </div>
+ <div id="layout">
+  <div id="stage"><div id="rooms"></div><div id="chars"></div><div id="labels"></div></div>
+  <aside id="side">
+   <div class="panel"><h2><span>團隊</span><span id="teamn"></span></h2><div id="team"></div></div>
+   <div class="panel"><h2><span>動態</span><span>雪梨時間</span></h2><div id="feed">讀取中…</div></div>
+  </aside>
+ </div>
+ <div id="foot">每 60 秒自動重新讀取；資料約每 5 分鐘更新。</div>
+</div>
 <script>
-// 角色：key 對應 status.json 的名字，art 對應 assets/char-<art>.png
-const CHARS={
- "白澤仙君":{name:"白澤仙君 總管",art:"baize"},
- "Codex":{name:"魁星 Codex",art:"codex"},
- "Antigravity":{name:"魯班 Antigravity",art:"antigravity"},
- "WorkBuddy":{name:"土地公 WorkBuddy",art:"workbuddy"},
- "Gemini":{name:"文昌 Gemini",art:"gemini"},
- "DeepSeek":{name:"文曲 DeepSeek",art:"deepseek"},
- "Grok":{name:"千里眼 Grok",art:"grok"},
- "Kimi":{name:"嫦娥 Kimi",art:"kimi"},
- "Manus":{name:"哪吒 Manus",art:"manus"},
- "IMA":{name:"典籍仙官 IMA",art:"ima"},
- "元寶":{name:"招財童子 元寶",art:"yuanbao"},
- "Meta AI":{name:"織女 Meta AI",art:"metaai"},
- "ChatGPT":{name:"太白 ChatGPT",art:"chatgpt"},
- "Arena":{name:"判官 Arena",art:"arena"}
+/* ===== 主題（日／晚／夜；預設依雪梨時間） ===== */
+const THEMES={
+ night:{page:"#0B1730",panel:"#12254A",panel2:"#1B3563",ink:"#E8EEF8",muted:"#8FA6C9",line:"#2F4F86",lbbg:"rgba(8,18,40,.84)",lbink:"#E8EEF8",
+  wall:"#1C3560",wall2:"#172C54",trim:"#2A4A80",floor:"#22406F",floor2:"#2A4D84",desk:"#7A5230",deskTop:"#A9763F",frame:"#0E1D3B",screen:"#0A1830",lamp:"#F3C969",glow:.16,pot:"#B5533C",sky:"#0A1530",star:"#F3E3A0",wood:"#8A6038"},
+ evening:{page:"#1B2A45",panel:"#26385A",panel2:"#34496F",ink:"#F3EEE2",muted:"#B5BFD0",line:"#51688F",lbbg:"rgba(25,36,60,.84)",lbink:"#F6F1E6",
+  wall:"#41567C",wall2:"#394D72",trim:"#566E98",floor:"#5A6A86",floor2:"#66779A",desk:"#8A5E36",deskTop:"#BC8647",frame:"#24344F",screen:"#18253C",lamp:"#FFD27A",glow:.24,pot:"#C0603F",sky:"#2C3E66",star:"#FFE6A8",wood:"#9A6C40"},
+ day:{gold:"#9A7208",red:"#B8392C",teal:"#2A7F66",sky:"#3C74B0",jade:"#2F6F5E",page:"#F4EFE4",panel:"#FFFCF5",panel2:"#E8F0EA",ink:"#1B365D",muted:"#5B6F8F",line:"#B8C9BF",lbbg:"rgba(255,252,245,.92)",lbink:"#1B365D",
+  wall:"#CFE3DC",wall2:"#BFD8D0",trim:"#A9C7BC",floor:"#EADFC4",floor2:"#DDCFAA",desk:"#B98A55",deskTop:"#D9AE72",frame:"#8CA7B8",screen:"#E9F3F7",lamp:"#F0C75A",glow:.0,pot:"#C0603F",sky:"#B7DAEA",star:"#FFFFFF",wood:"#C79B63"}
 };
-const CORE=["Codex","Antigravity","WorkBuddy"];         // 固定在場（沒事時安靜站著）
-const EXTRA_ORDER=["Gemini","DeepSeek","Grok","Kimi","Manus","IMA","元寶","Meta AI","ChatGPT","Arena"]; // 只有真的在工作才出現
-// 座位：work＝工作位置（亭內／階前），rest＝沒事時的休息位置（前庭）；座標為場景寬高比例
-const MANAGER={x:0.52,y:0.52};
-const SLOTS=[
- {work:{x:0.22,y:0.60},rest:{x:0.14,y:0.78}},
- {work:{x:0.40,y:0.70},rest:{x:0.28,y:0.91}},
- {work:{x:0.70,y:0.62},rest:{x:0.76,y:0.90}},
- {work:{x:0.88,y:0.72},rest:{x:0.92,y:0.80}},
- {work:{x:0.55,y:0.76},rest:{x:0.52,y:0.78}}
+let themeMode=(/[?&]theme=(day|evening|night)/.exec(location.search)||[])[1]||localStorage.getItem("hallTheme")||"auto",TH=THEMES.night,thName="night";
+const sydHour=()=>+new Intl.DateTimeFormat("en-GB",{timeZone:"Australia/Sydney",hour:"2-digit",hour12:false}).format(new Date())%24;
+function autoTheme(){const h=sydHour();return h>=6&&h<17?"day":h>=17&&h<20?"evening":"night";}
+function applyTheme(){
+  thName=themeMode==="auto"?autoTheme():themeMode;TH=THEMES[thName];
+  const r=document.documentElement.style;
+  for(const k of["page","panel","panel2","ink","muted","line","lbbg","lbink"])r.setProperty("--"+k,TH[k]);
+  const dflt={gold:"#E3B341",red:"#E0554A",teal:"#6CC4B2",sky:"#5B9BD5",jade:"#4FB59A"};for(const k in dflt)r.setProperty("--"+k,TH[k]||dflt[k]);
+  document.querySelectorAll("#theme button").forEach(b=>b.classList.toggle("on",b.dataset.t===themeMode));
+  redrawAll();
+}
+document.querySelectorAll("#theme button").forEach(b=>b.onclick=()=>{themeMode=b.dataset.t;localStorage.setItem("hallTheme",themeMode);applyTheme();});
+setInterval(()=>{if(themeMode==="auto"&&autoTheme()!==thName)applyTheme();},60000);
+
+/* ===== 角色 ===== */
+const ROSTER=[
+ {k:"白澤仙君",id:"baize",nm:"白澤",role:"總管・派工",home:"hq",c:"#7FD1C0"},
+ {k:"Codex",id:"codex",nm:"魁星",role:"Codex・主力工程",home:"lab",c:"#E3B341"},
+ {k:"Antigravity",id:"antigravity",nm:"魯班",role:"Antigravity・候補工程",home:"lab",c:"#4FB59A"},
+ {k:"Venice",id:"venice",nm:"仙童",role:"Venice・備援翻譯",home:"lab",c:"#8FB8DE"},
+ {k:"WorkBuddy",id:"workbuddy",nm:"土地公",role:"WorkBuddy・營運文件",home:"wen",c:"#E0554A"},
+ {k:"DeepSeek",id:"deepseek",nm:"文曲",role:"DeepSeek・文案初稿",home:"wen",c:"#3FA7D6"},
+ {k:"元寶",id:"yuanbao",nm:"元寶",role:"元寶・小紅書文案",home:"wen",c:"#D4A017"},
+ {k:"Meta AI",id:"metaai",nm:"織女",role:"Meta AI・IG／Threads",home:"wen",c:"#E8883A"},
+ {k:"Gemini",id:"gemini",nm:"文昌",role:"Gemini・命理研究",home:"star",c:"#5B9BD5"},
+ {k:"Grok",id:"grok",nm:"千里眼",role:"Grok・數據與 X",home:"star",c:"#9AA7B5"},
+ {k:"Kimi",id:"kimi",nm:"嫦娥",role:"Kimi・長文結構化",home:"star",c:"#C9D6A8"},
+ {k:"Manus",id:"manus",nm:"哪吒",role:"Manus・多步研究",home:"star",c:"#6BBF59"},
+ {k:"IMA",id:"ima",nm:"典籍",role:"IMA・知識庫",home:"star",c:"#A9744F"},
+ {k:"ChatGPT",id:"chatgpt",nm:"太白",role:"ChatGPT・策略審稿",home:"rev",c:"#7FB77E"},
+ {k:"Arena",id:"arena",nm:"判官",role:"Arena・雙模型盲測",home:"rev",c:"#C9A227"}
 ];
-const CHAR_H=0.21;                                         // 角色高度（占場景寬度）
-const GATE={x:0.5,y:1.06};
-
-let STATUS={};
-const stOf=k=>STATUS[k]||{doing:"待命",state:"nap"};
+const ROOMS={ // 桌位（腳底位置，比例座標）
+ hq:{t:"總管堂",slots:[[.5,.72]],big:1},
+ lab:{t:"工坊",slots:[[.2,.72],[.8,.72],[.5,.72]]},
+ wen:{t:"文房",slots:[[.26,.76],[.74,.76],[.5,.57]]},
+ star:{t:"觀星台",slots:[[.26,.76],[.74,.76],[.5,.57]]},
+ rev:{t:"驗收室",slots:[[.3,.74],[.72,.74]]},
+ port:{t:"發布港",slots:[]},
+ needs:{t:"需要你",slots:[]},wait:{t:"等待中",slots:[]},
+ lounge:{t:"休息室",slots:[]}
+};
+const ORDER=["hq","lab","needs","wait","wen","star","rev","port","lounge"];
 const isBusy=s=>s==="work"||s==="review";
+let STATUS={},DATA=null;
+const stOf=k=>STATUS[k]||{doing:"待命",state:"nap"};
+const short=(s,n)=>s.length>n?s.slice(0,n)+"…":s;
+const chipOf=(st)=>{const d=st.doing||"";
+  if(st.state==="work")return["work","工作中"];
+  if(st.state==="review")return[/等你合併|等合併/.test(d)?"need":"review",/等你合併|等合併/.test(d)?"等合併":"驗收中"];
+  if(st.state==="low")return["low","停用"];
+  if(st.state==="pending")return["","待入職"];
+  return["","待命"];};
 
-const wrap=document.getElementById("wrap");
-const mk=(tag,cls,p)=>{const e=document.createElement(tag);if(cls)e.className=cls;(p||wrap).appendChild(e);return e;};
-
-const nodes={};   // key -> {el,img,lab,desk,x,y,face,slot,shown,target}
-function ensure(key,slotIdx){
-  if(nodes[key])return nodes[key];
-  const def=CHARS[key];
-  const el=mk("div","ch");const img=mk("img","",el);img.src="assets/char-"+def.art+".png";img.alt=def.name;
-  img.onload=()=>{if(img.naturalHeight<=160)img.classList.add("px");};
-  const lab=mk("div","lab");lab.innerHTML="<b></b><span></span>";lab.firstChild.textContent=def.name;
-  const n={key,el,img,lab,x:GATE.x,y:GATE.y,face:1,slot:slotIdx,shown:false,busy:false,walk:0};
-  nodes[key]=n;return n;
+/* ===== 房間 DOM ===== */
+const roomsEl=document.getElementById("rooms"),charsEl=document.getElementById("chars"),labelsEl=document.getElementById("labels");
+const R={};  // id -> {el,bg,front,rs,info,pn}
+for(const id of ORDER){
+  const el=document.createElement("div");el.className="room r-"+id;
+  const bg=document.createElement("canvas");bg.className="bg";el.appendChild(bg);
+  const front=document.createElement("canvas");front.className="front";el.appendChild(front);
+  const rh=document.createElement("div");rh.className="rh";rh.innerHTML='<span class="rt"></span><span class="rs"></span>';rh.firstChild.textContent=ROOMS[id].t;el.appendChild(rh);
+  R[id]={el,bg,front,rs:rh.lastChild,id};
+  if(id==="rev"||id==="port"){const i=document.createElement("div");i.className="info";el.appendChild(i);R[id].info=i;}
+  if(id==="needs"||id==="wait"){const p=document.createElement("div");p.className="pn";el.appendChild(p);R[id].pn=p;}
+  roomsEl.appendChild(el);
 }
-function pos(key){
-  const n=nodes[key];if(key==="白澤仙君")return MANAGER;
-  const sl=SLOTS[n.slot];return n.busy?sl.work:sl.rest;
+/* ===== 像素繪圖 ===== */
+let PX=3;
+function seeded(seed){let s=seed;return()=>{s=(s*1664525+1013904223)%4294967296;return s/4294967296;};}
+function setupCanvas(cv,w,h){const W=Math.max(8,Math.round(w/PX)),H=Math.max(8,Math.round(h/PX));if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;}const c=cv.getContext("2d");c.imageSmoothingEnabled=false;c.clearRect(0,0,W,H);return[c,W,H];}
+function mkR(c){return(x,y,w,h,col,a)=>{c.globalAlpha=a==null?1:a;c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));c.globalAlpha=1;};}
+function base(r,W,H,wf){
+  const wh=Math.round(H*(wf||.58));
+  r(0,0,W,H,TH.wall);
+  for(let x=0;x<W;x+=14)r(x,0,1,wh,TH.wall2);
+  r(0,0,W,3,TH.wall2);
+  r(0,wh,W,H-wh,TH.floor);
+  for(let y=wh+6;y<H;y+=9)r(0,y,W,1,TH.floor2);
+  for(let y=wh,k=0;y<H;y+=9,k++)for(let x=(k%2)*10;x<W;x+=20)r(x,y,1,9,TH.floor2);
+  r(0,wh-2,W,2,TH.trim);
+  return wh;
 }
-// 決定現在要顯示誰、各坐哪個座位（座位黏著，不會因別人進出而亂跳）
-function reconcile(){
-  const want=["白澤仙君",...CORE];
-  for(const k of EXTRA_ORDER){if(isBusy(stOf(k).state)&&want.length<6)want.push(k);}
-  const used=new Set();
-  for(const k in nodes){if(want.includes(k)&&nodes[k].key!=="白澤仙君")used.add(nodes[k].slot);}
-  for(const k of want){
-    let n=nodes[k];
-    if(!n){let s=-1;if(k!=="白澤仙君"){for(let i=0;i<SLOTS.length;i++)if(!used.has(i)){s=i;break;}if(s<0)continue;used.add(s);}n=ensure(k,s);}
-    n.busy=isBusy(stOf(k).state)||k==="白澤仙君";
-    n.shown=true;
+function lamp(r,x,y){r(x,0,1,y,TH.line);r(x-3,y,7,2,TH.lamp);r(x-2,y+2,5,1,TH.lamp);if(TH.glow)r(x-9,y+3,19,7,TH.lamp,TH.glow);}
+function plant(r,x,by){r(x-3,by-4,7,4,TH.pot);r(x-1,by-11,3,7,"#2F8F70");r(x-5,by-10,4,4,"#3FAE8A");r(x+2,by-10,4,4,"#3FAE8A");r(x-3,by-14,3,4,"#3FAE8A");}
+function mon(r,x,y,w,h,lines){r(x,y,w,h,TH.frame);r(x+1,y+1,w-2,h-2,TH.screen);const rnd=seeded(x*31+y);for(let i=0;i<lines;i++){const ly=y+2+i*2;if(ly>y+h-3)break;r(x+2,ly,Math.max(2,Math.round((w-5)*(.3+rnd()*.7))),1,[TH.lamp,"#4FB59A","#6CC4B2"][i%3]);}}
+function book(r,x,y,w,h){const cs=["#C23A2B","#C9A227","#2F8F70","#5B9BD5","#E8883A"];const rnd=seeded(77);let cx=x;while(cx<x+w-2){const bw=2+Math.floor(rnd()*2);r(cx,y+Math.floor(rnd()*3),bw,h,cs[Math.floor(rnd()*cs.length)]);cx+=bw+1;}}
+const DECOR={
+ hq(r,W,H){const wh=base(r,W,H);lamp(r,Math.round(W*.2),8);lamp(r,Math.round(W*.8),8);
+  const x0=Math.round(W*.2),x1=Math.round(W*.8);r(x0-1,11,x1-x0+2,wh-17,TH.trim);r(x0,12,x1-x0,wh-19,TH.screen);
+  const rnd=seeded(5);for(let i=0;i<26;i++)r(x0+3+rnd()*(x1-x0-7),14+rnd()*(wh-26),1,1,i%5==0?TH.lamp:TH.star);
+  for(let i=0;i<5;i++)r(x0+5+i*7,wh-12-i*2,5,1,"#4FB59A");
+  plant(r,Math.round(W*.08),wh+10);r(Math.round(W*.9)-4,wh-18,9,2,TH.wood);book(r,Math.round(W*.9)-4,wh-24,9,6);},
+ lab(r,W,H){const wh=base(r,W,H);lamp(r,Math.round(W*.5),8);
+  const rnd=seeded(11);
+  mon(r,Math.round(W*.06),14,Math.round(W*.28),wh-22,6);
+  const bx=Math.round(W*.4),bw=Math.round(W*.2);r(bx,14,bw,wh-22,TH.frame);r(bx+1,15,bw-2,wh-24,TH.screen);for(let i=0;i<7;i++){const bh=4+Math.round(rnd()*(wh-34));r(bx+3+i*Math.floor((bw-6)/7),wh-11-bh,3,bh,i%2?"#4FB59A":TH.lamp);}
+  mon(r,Math.round(W*.68),14,Math.round(W*.26),wh-22,5);
+  plant(r,Math.round(W*.97)-2,wh+8);},
+ wen(r,W,H){const wh=base(r,W,H);lamp(r,Math.round(W*.58),8);
+  r(4,14,Math.round(W*.34),wh-14,TH.desk);r(5,15,Math.round(W*.34)-2,wh-17,TH.frame);
+  for(let k=0;k<3;k++){book(r,6,16+k*Math.floor((wh-20)/3),Math.round(W*.34)-5,Math.floor((wh-20)/3)-3);r(5,16+(k+1)*Math.floor((wh-20)/3)-2,Math.round(W*.34)-2,1,TH.desk);}
+  r(Math.round(W*.58)-3,wh-28,7,8,"#C23A2B");r(Math.round(W*.58)-2,wh-30,5,2,TH.lamp);r(Math.round(W*.58)-1,wh-20,3,2,TH.lamp);
+  plant(r,Math.round(W*.94),wh+8);},
+ star(r,W,H){const wh=base(r,W,H);lamp(r,Math.round(W*.14),8);
+  const x0=Math.round(W*.22),x1=Math.round(W*.78);r(x0-1,10,x1-x0+2,wh-15,TH.trim);r(x0,11,x1-x0,wh-17,TH.sky);
+  const rnd=seeded(9);for(let i=0;i<22;i++)r(x0+2+rnd()*(x1-x0-4),12+rnd()*(wh-22),1,1,TH.star);
+  r(x1-9,15,6,6,TH.lamp);r(x1-7,14,5,6,TH.sky);   // 新月
+  r(Math.round(W*.5),11,1,wh-17,TH.trim);
+  const tx=Math.round(W*.88);r(tx-5,wh-14,10,3,TH.frame);r(tx-1,wh-10,2,9,TH.frame);r(tx-6,wh-17,10,3,"#C9A227");},
+ rev(r,W,H){const wh=base(r,W,H);lamp(r,Math.round(W*.5),8);
+  const bx=Math.round(W*.06),bw=Math.round(W*.46);r(bx,13,bw,wh-19,TH.trim);r(bx+1,14,bw-2,wh-21,TH.screen);
+  const cols=["#4FB59A","#4FB59A","#4FB59A","#E0554A","#4FB59A"];for(let i=0;i<4;i++){const y=17+i*Math.floor((wh-28)/4);r(bx+4,y,3,3,cols[i]);r(bx+10,y+1,Math.round(bw*(.35+.1*((i*7)%4))),1,TH.muted||"#8FA6C9");}
+  mon(r,Math.round(W*.62),16,Math.round(W*.3),wh-26,4);},
+ port(r,W,H){const wh=base(r,W,H,.5);lamp(r,Math.round(W*.5),8);
+  const fy=Math.round(H*.86),cx=Math.round(W*.46),y0=fy-36;
+  r(cx-12,fy+1,24,2,"#C9A227");for(let i=0;i<24;i+=4)r(cx-12+i,fy+3,2,1,TH.frame);
+  r(cx-4,y0+8,8,24,"#E8EEF2");r(cx-3,y0+4,6,4,"#E8EEF2");r(cx-2,y0+1,4,3,"#C23A2B");r(cx-8,y0+26,4,8,"#C23A2B");r(cx+4,y0+26,4,8,"#C23A2B");
+  r(cx-2,y0+13,4,4,"#6CC4B2");r(cx-4,y0+22,8,2,"#C9A227");r(cx-2,y0+33,4,3,TH.lamp);
+  const tx=Math.round(W*.16);r(tx,y0+2,2,fy-y0-2,TH.line);r(tx+9,y0+2,2,fy-y0-2,TH.line);for(let y=y0+6;y<fy;y+=6){r(tx,y,11,1,TH.line);}r(tx+10,y0+16,Math.round(cx-tx-14),2,TH.line);
+  const kx=Math.round(W*.8);r(kx,fy-9,10,9,TH.wood);r(kx+1,fy-8,8,1,TH.deskTop);r(kx+3,fy-17,9,8,TH.wood);r(kx+4,fy-16,7,1,TH.deskTop);},
+ lounge(r,W,H){const wh=base(r,W,H,.34);lamp(r,Math.round(W*.3),6);lamp(r,Math.round(W*.72),6);
+  const wx=Math.round(W*.42),ww=Math.round(W*.16);r(wx-1,8,ww+2,wh-12,TH.trim);r(wx,9,ww,wh-14,TH.sky);const rnd=seeded(3);for(let i=0;i<8;i++)r(wx+2+rnd()*(ww-4),10+rnd()*(wh-18),1,1,TH.star);r(wx+ww-8,12,5,5,TH.lamp);
+  const sx=Math.round(W*.2);r(sx,wh-5,Math.round(W*.16),8,"#2F8F70");r(sx-2,wh-8,4,11,"#256F58");r(sx+Math.round(W*.16)-2,wh-8,4,11,"#256F58");r(sx+2,wh-8,Math.round(W*.16)-4,4,"#3FAE8A");
+  book(r,Math.round(W*.04),6,Math.round(W*.1),wh-10);r(Math.round(W*.04),wh-6,Math.round(W*.1),2,TH.desk);
+  plant(r,Math.round(W*.93),wh+14);plant(r,Math.round(W*.62),wh+8);
+  const wx2=Math.round(W*.82);r(wx2,wh-8,6,14,"#9DB8D6");r(wx2+1,wh-10,4,3,"#6CC4B2");
+  const cx=Math.round(W*.7),cy=H-8;r(cx,cy-4,6,4,"#E8883A");r(cx+4,cy-6,3,3,"#E8883A");r(cx+4,cy-7,1,1,"#E8883A");r(cx+6,cy-7,1,1,"#E8883A");r(cx-2,cy-3,2,1,"#E8883A");},
+ needs(r,W,H){base(r,W,H,.0);r(0,0,W,H,TH.wall2);for(let y=8;y<H;y+=10)r(0,y,W,1,TH.wall,1);},
+ wait(r,W,H){base(r,W,H,.0);r(0,0,W,H,TH.wall2);for(let y=8;y<H;y+=10)r(0,y,W,1,TH.wall,1);plant(r,W-8,H-3);}
+};
+function drawDesks(r,W,H,room){
+  const cfg=ROOMS[room];if(!cfg||!cfg.slots.length)return;
+  for(const [fx,fy] of cfg.slots){
+    const sx=Math.round(fx*W),sy=Math.round(fy*H),dw=cfg.big?32:26;
+    r(sx-dw/2,sy-4,dw,2,TH.deskTop);r(sx-dw/2,sy-2,dw,6,TH.desk);r(sx-dw/2+1,sy+4,2,3,TH.frame);r(sx+dw/2-3,sy+4,2,3,TH.frame);
+    r(sx+dw/2-10,sy-12,9,7,TH.frame);r(sx+dw/2-9,sy-11,7,5,TH.screen);r(sx+dw/2-8,sy-10,4,1,TH.lamp);r(sx+dw/2-8,sy-8,5,1,"#4FB59A");
+    r(sx-dw/2+3,sy-6,6,2,TH.line);
   }
-  for(const k in nodes){
-    if(!want.includes(k)&&nodes[k].shown){nodes[k].shown=false;} // 淡出後留在原處，座位釋出
-  }
-  for(const k in nodes){const n=nodes[k];
-    if(!n.shown&&n.slot>=0&&k!=="白澤仙君"){/* free after fade */ if(!n._freed){n._freed=true;setTimeout(()=>{if(!n.shown){n.slot=-1;}},2000);}}
-    else n._freed=false;}
 }
-function setStatus(s){STATUS=s;reconcile();for(const k in nodes){const n=nodes[k];const st=stOf(k);const d=k==="白澤仙君"?(st.doing||"派工中"):st.doing;n.lab.lastChild.textContent=d;n.lab.classList.toggle("idle",!n.busy);}}
+function drawRoom(id){
+  const o=R[id],box=o.el;const w=box.clientWidth,h=box.clientHeight;if(w<20)return;
+  const [c,W,H]=setupCanvas(o.bg,w,h);const r=mkR(c);DECOR[id](r,W,H);
+  const [c2,W2,H2]=setupCanvas(o.front,w,h);drawDesks(mkR(c2),W2,H2,id);
+}
+function redrawAll(){for(const id of ORDER)drawRoom(id);}
+const ro=new ResizeObserver(()=>{PX=document.getElementById("stage").clientWidth<640?2:3;redrawAll();});
+ro.observe(roomsEl);for(const id of ORDER)ro.observe(R[id].el);
 
-const SPEED=+new URLSearchParams(location.search).get('speed')||1; // 僅供測試快轉
-let last=performance.now();const t0=last;
+/* ===== 角色與標籤元素 ===== */
+const C={};
+for(const d of ROSTER){
+  const el=document.createElement("div");el.className="ch";const img=document.createElement("img");img.src="assets/px/"+d.id+".png";img.alt=d.nm;el.appendChild(img);charsEl.appendChild(el);
+  const lb=document.createElement("div");lb.className="lb";lb.innerHTML='<span class="nm"><i></i><span></span></span><span class="tg"></span>';
+  lb.querySelector("i").style.background=d.c;lb.querySelector(".nm span").textContent=d.nm;labelsEl.appendChild(lb);
+  C[d.k]={d,el,lb,tg:lb.querySelector(".tg"),x:0,y:0,init:false,room:"lounge",slot:-1,walk:0};
+}
+/* 決定每個角色現在在哪個房間、哪個桌位（桌位黏著） */
+function assign(){
+  const occ={};for(const id of ORDER)occ[id]=[];
+  for(const d of ROSTER){
+    const c=C[d.k],st=stOf(d.k);let room="lounge";
+    if(st.state==="work")room=d.home;else if(st.state==="review")room="rev";
+    if(d.k==="白澤仙君")room="hq";
+    const cap=ROOMS[room].slots.length;
+    if(room!=="lounge"){
+      if(c.room===room&&c.slot>=0)occ[room][c.slot]=d.k;
+      else{let s=-1;for(let i=0;i<cap;i++)if(!occ[room][i]){s=i;break;}if(s<0)room="lounge";else{occ[room][s]=d.k;c.slot=s;}}
+    }
+    if(room==="lounge")c.slot=-1;
+    c.room=room;
+  }
+}
+function rectOf(id,sr){const b=R[id].el.getBoundingClientRect();return{l:b.left-sr.left,t:b.top-sr.top,w:b.width,h:b.height};}
+let SH=48,last=performance.now(),t0=last;
 function loop(now){
-  const dt=Math.min(0.05,(now-last)/1000)*SPEED;last=now;const t=(now-t0)/1000*SPEED;
-  const w=wrap.clientWidth,h=wrap.clientHeight;const fs=Math.max(11,w/36);
-  for(const k in nodes){
-    const n=nodes[k];
-    if(n.slot<0&&k!=="白澤仙君"){n.el.classList.remove("on");n.lab.classList.remove("on");continue;}
-    const tg=n.shown?pos(k):GATE;
-    const f=1-Math.exp(-dt*1.1);              // 平滑趨近：約 3 秒走到位，無抖動
-    const dx=(tg.x-n.x),dy=(tg.y-n.y);
-    n.x+=dx*f;n.y+=dy*f;
-    const sp=Math.hypot(dx*f,dy*f*(16/9))/dt;   // 目前速度（比例/秒）
-    n.walk+=((sp>0.012?1:0)-n.walk)*(1-Math.exp(-dt*3));
-    const ch=CHAR_H*w;
-    const breathe=1+0.011*Math.sin(t*1.2+k.length);
-    const bob=-n.walk*Math.abs(Math.sin(t*4))*1.6;
-    n.el.style.height=ch+"px";
-    n.el.style.left=n.x*w+"px";n.el.style.top=n.y*h+"px";
-    n.el.style.zIndex=Math.round(n.y*100)+10;
-    n.el.style.transform=`translate(-50%,-100%) translateY(${bob}px) scale(1,${breathe})`;
-    n.el.style.filter=n.busy&&n.shown?`drop-shadow(0 0 ${5+3*Math.sin(t*1.4)}px rgba(201,162,39,.5))`:"none";
-    n.lab.style.left=n.x*w+"px";
-    const above=k==="白澤仙君";
-    n.lab.style.top=above?(n.y*h-ch-fs*3.1)+"px":(n.y*h+fs*0.35)+"px";
-    n.lab.style.fontSize=fs+"px";n.lab.lastChild.style.fontSize=fs*0.92+"px";
-    n.el.classList.toggle("on",n.shown);n.lab.classList.toggle("on",n.shown);
+  const dt=Math.min(.05,(now-last)/1000);last=now;const t=(now-t0)/1000;
+  const stage=document.getElementById("stage"),sr=stage.getBoundingClientRect();
+  SH=Math.max(44,Math.min(60,sr.width*.052));
+  const rects={};for(const id of ORDER)rects[id]=rectOf(id,sr);
+  // 休息室排位
+  const lg=ROSTER.filter(d=>C[d.k].room==="lounge"),L=rects.lounge;
+  const cols=Math.max(1,Math.floor((L.w-20)/(sr.width<640?60:76))),rows=Math.max(1,Math.ceil(lg.length/cols));
+  const RS=SH+22,need=Math.max(sr.width<640?150:210,34+SH+(rows-1)*RS+30);
+  if(Math.abs((R.lounge.need||0)-need)>1){R.lounge.need=need;R.lounge.el.style.minHeight=need+"px";}
+  const top=L.t+34+SH;
+  lg.forEach((d,i)=>{const row=Math.floor(i/cols),inRow=Math.min(cols,lg.length-row*cols),col=i%cols;
+    C[d.k].tx=L.l+L.w*(.5+(col-(inRow-1)/2)/Math.max(cols,3.2));
+    C[d.k].ty=rows===1?L.t+Math.max(.62*L.h,34+SH):top+row*RS;});
+  for(const d of ROSTER){
+    const c=C[d.k];
+    if(c.room!=="lounge"){const rc=rects[c.room],s=ROOMS[c.room].slots[c.slot];c.tx=rc.l+s[0]*rc.w;c.ty=rc.t+s[1]*rc.h;}
+    if(!c.init){c.x=c.tx;c.y=c.ty;c.init=true;}
+    const f=1-Math.exp(-dt*1.25),dx=c.tx-c.x,dy=c.ty-c.y;c.x+=dx*f;c.y+=dy*f;
+    const sp=Math.hypot(dx,dy)*f/Math.max(dt,.001);c.walk+=((sp>14?1:0)-c.walk)*(1-Math.exp(-dt*3));
+    const st=stOf(d.k),busy=isBusy(st.state);
+    const bob=-c.walk*Math.abs(Math.sin(t*5))*2.2,br=1+.012*Math.sin(t*1.3+d.k.length);
+    c.el.style.height=SH+"px";c.el.style.left=c.x+"px";c.el.style.top=c.y+"px";
+    c.el.style.zIndex=Math.round(c.y);
+    c.el.style.transform=`translate(-50%,-100%) translateY(${bob}px) scale(1,${br})`;
+    c.el.style.opacity=st.state==="low"?.6:1;
+    c.lb.style.left=c.x+"px";
+    const inRoom=c.room!=="lounge";c.lb.classList.toggle("lounge",!inRoom);
+    c.lb.style.top=(c.y+(inRoom?4*PX+2:2))+"px";
   }
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
 
-// ---- 資料：每 60 秒讀 status.json；失敗保留上一筆，不會卡住 ----
-const DATA_URLS=["status.json","https://raw.githubusercontent.com/stoneweiwei-dot/zhaowu-hall/data/status.json"];
-const fmt=new Intl.DateTimeFormat("zh-TW",{timeZone:"Australia/Sydney",year:"numeric",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",hour12:false});
-let data=null;
-function applyData(d){
-  data=d;setStatus(d.chars||{});
-  const feed=(d.activity||[]).slice(0,3);const fb=document.getElementById("feedBody");fb.innerHTML="";
-  (feed.length?feed:["（暫無新動靜）"]).forEach(s=>{const x=document.createElement("div");x.textContent=s;fb.appendChild(x);});
+/* ===== 資料 ===== */
+const sydFmt=(iso,withDate)=>{const d=new Date(iso);const o={timeZone:"Australia/Sydney",hour:"2-digit",minute:"2-digit",hour12:false};
+  const tm=new Intl.DateTimeFormat("en-GB",o).format(d);if(!withDate)return tm;
+  return sydDay(iso)+" "+tm;};
+function sydDay(iso){const p=new Intl.DateTimeFormat("en-US",{timeZone:"Australia/Sydney",day:"numeric",month:"numeric"}).formatToParts(new Date(iso));return p.find(x=>x.type==="month").value+"/"+p.find(x=>x.type==="day").value;}
+function render(){
+  const d=DATA;if(!d)return;
+  const work=ROSTER.filter(x=>isBusy(stOf(x.k).state)).length,idle=ROSTER.length-work,needs=(d.needs||[]).length;
+  const wait=Object.keys(STATUS).filter(k=>STATUS[k].state==="pending"&&!ROSTER.find(r=>r.k===k));
+  document.getElementById("cnts").innerHTML=
+   `<span class="pill"><i class="dot" style="background:var(--gold)"></i><b>${work}</b>工作中</span><span class="pill"><i class="dot" style="background:var(--red)"></i><b>${needs}</b>需要你</span><span class="pill"><i class="dot"></i><b>${idle}</b>閒置</span><span class="pill"><i class="dot" style="background:var(--sky)"></i><b>${wait.length}</b>待入職</span>`;
+  document.getElementById("teamn").textContent=ROSTER.length+" 位";
+  // 標籤
+  for(const x of ROSTER){const c=C[x.k],st=stOf(x.k),[cl,chip]=chipOf(st);c.tg.textContent=isBusy(st.state)?short(st.doing||chip,9):chip;c.tg.className="tg "+cl;}
+  // 房間計數
+  assign();
+  for(const id of ORDER){const n=ROSTER.filter(x=>C[x.k].room===id).length;const cap=ROOMS[id].slots.length;
+    R[id].rs.textContent=id==="rev"||id==="port"?"":id==="lounge"?(n?n+" 位待命":"全員在崗"):id==="needs"?needs+" 件":id==="wait"?wait.length+" 位":id==="port"?"":(cap?(n?n+" / "+cap+" 在崗":"空閒"):"");}
+  // 側欄
+  document.getElementById("team").innerHTML=ROSTER.map(x=>{const st=stOf(x.k),[cl,chip]=chipOf(st);
+    return `<div class="tm"><i class="dot" style="background:${x.c}"></i><div class="n">${x.nm}<small>${x.role}</small></div><span class="chip ${cl}">${chip}</span><div class="d">${(st.doing||"待命").replace(/</g,"&lt;")}</div></div>`;}).join("");
+  const today=sydDay(new Date().toISOString());
+  document.getElementById("feed").innerHTML=(d.feed||[]).slice(0,10).map(f=>`<div class="fi"><time>${sydFmt(f.at,sydDay(f.at)!==today)}</time><i class="${f.kind}"></i><span>${f.text.replace(/</g,"&lt;")}</span></div>`).join("")||"（暫無動態）";
+  // 需要你
+  R.needs.pn.innerHTML=(d.needs||[]).length?(d.needs).map(n=>`<div class="nd">${n.url?`<a href="${n.url}" target="_blank" rel="noopener">`:""}<b>${(n.title||"").replace(/</g,"&lt;")}</b><span>${(n.detail||"").replace(/</g,"&lt;")}</span>${n.url?"</a>":""}</div>`).join(""):`<div class="ok"><i>✓</i>目前沒有<br>等你的事</div>`;
+  // 等待中
+  R.wait.pn.innerHTML=wait.length?wait.map(k=>`<div class="wr"><canvas width="14" height="18" data-w="1"></canvas><span><b style="font-size:12px">${k}</b><small>待入職</small></span></div>`).join(""):`<div class="ok">沒有人在等</div>`;
+  R.wait.pn.querySelectorAll("canvas").forEach(cv=>{const c=cv.getContext("2d"),r=mkR(c);c.clearRect(0,0,14,18);const col=TH.muted;r(4,1,6,6,col,.5);r(2,8,10,9,col,.5);r(5,3,1,1,TH.lamp);r(8,3,1,1,TH.lamp);r(6,11,2,3,TH.lamp,.8);});
+  // 資訊牌
+  const ck=d.checks;
+  if(ck){R.rev.info.className="info"+(ck.fail?" bad":"");R.rev.info.innerHTML=`main ${ck.sha} 檢查<br><b>${ck.ok}/${ck.total}</b> 通過${ck.fail?`・<span style="color:var(--red)">${ck.fail} 失敗</span>`:""}`;}
+  else R.rev.info.innerHTML="檢查資料<br>暫缺";
+  const rl=d.release;
+  R.port.info.innerHTML=rl?`版本 <b>${rl.sha.slice(0,7)}</b><br>上線 ${sydFmt(rl.builtAt,true)}<br>${rl.inSync?"與 main 同步":"落後 main"}`:"版本資料暫缺";
+  redrawAll();
   renderAge();
 }
 function renderAge(){
-  if(!data)return;
-  const t=new Date(data.updatedAt);const age=Math.max(0,Math.round((Date.now()-t.getTime())/60000));
-  document.getElementById("dot").className=age>60?"old":age>35?"stale":"";
-  document.getElementById("upd").textContent="最後更新 "+fmt.format(t)+"（雪梨）・"+age+" 分鐘前"+(age>35?"（排程稍晚，顯示上一筆資料）":"");
+  if(!DATA)return;
+  const t=new Date(DATA.updatedAt),age=Math.max(0,Math.round((Date.now()-t)/60000));
+  const u=document.getElementById("upd");u.className="pill"+(age>60?" old":age>35?" stale":"");
+  document.getElementById("updt").textContent="更新 "+sydFmt(DATA.updatedAt,true)+"（雪梨）・"+age+" 分鐘前"+(age>35?"・排程稍晚，顯示上一筆":"");
 }
+function applyData(d){
+  if(/[?&]demo=1/.test(location.search)){d=JSON.parse(JSON.stringify(d));Object.assign(d.chars,{"Codex":{doing:"開 PR #1230 藏書合集",state:"work"},"Antigravity":{doing:"手機版面調整",state:"work"},"WorkBuddy":{doing:"整理營運文件",state:"work"},"Gemini":{doing:"八字古籍研究",state:"work"},"DeepSeek":{doing:"文案初稿",state:"work"},"ChatGPT":{doing:"審稿中",state:"review"}});}
+  DATA=d;STATUS=d.chars||{};assign();render();}
+const URLS=["status.json","https://raw.githubusercontent.com/stoneweiwei-dot/zhaowu-hall/data/status.json"];
 async function load(){
-  for(const u of DATA_URLS){
-    try{const c=new AbortController();const to=setTimeout(()=>c.abort(),8000);
+  for(const u of URLS){
+    try{const c=new AbortController(),to=setTimeout(()=>c.abort(),8000);
       const r=await fetch(u+(u.indexOf("?")<0?"?":"&")+"t="+Date.now(),{cache:"no-store",signal:c.signal});clearTimeout(to);
       if(!r.ok)continue;const d=await r.json();
-      if(!data||new Date(d.updatedAt)>=new Date(data.updatedAt))applyData(d);return;
+      if(!DATA||new Date(d.updatedAt)>=new Date(DATA.updatedAt))applyData(d);return;
     }catch(e){}
   }
   renderAge();
 }
-reconcile();load();setInterval(load,60000);setInterval(renderAge,30000);
+applyTheme();load();setInterval(load,60000);setInterval(renderAge,30000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)load();});
+window.addEventListener("load",()=>{redrawAll();});
 </script>
 </body>
 </html>
