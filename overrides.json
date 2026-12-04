@@ -1,0 +1,21 @@
+{
+  "_說明": "手動維護的固定狀態（排程不會覆蓋）。Codex／Antigravity／白澤仙君 有工作時會被自動狀態蓋過。",
+  "白澤仙君": { "doing": "派工中", "state": "work" },
+  "Codex": { "doing": "等命", "state": "nap" },
+  "Antigravity": { "doing": "等命", "state": "nap" },
+  "Gemini": { "doing": "等命", "state": "nap" },
+  "ChatGPT": { "doing": "等命 · 12/26 停用", "state": "nap" },
+  "DeepSeek": { "doing": "等命", "state": "nap" },
+  "元寶": { "doing": "等命", "state": "nap" },
+  "Meta AI": { "doing": "等命", "state": "nap" },
+  "WorkBuddy": { "doing": "等命", "state": "nap" },
+  "Manus": { "doing": "等命 · 剩 279 點", "state": "nap" },
+  "IMA": { "doing": "等命", "state": "nap" },
+  "Kimi": { "doing": "登入過期，待命", "state": "nap" },
+  "Grok": { "doing": "等命", "state": "nap" },
+  "Arena": { "doing": "等命", "state": "nap" },
+  "Venice": { "doing": "額度 0，備援停用", "state": "low" },
+  "扣子": { "doing": "待入職", "state": "pending" },
+  "千問": { "doing": "待入職", "state": "pending" },
+  "智譜清言": { "doing": "待入職", "state": "pending" }
+}
