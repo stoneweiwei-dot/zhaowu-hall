@@ -105,11 +105,11 @@ body{min-height:100vh;padding:10px 10px 30px}
 /* ===== 主題（日／晚／夜；預設依雪梨時間） ===== */
 const THEMES={
  night:{page:"#0B1730",panel:"#12254A",panel2:"#1B3563",ink:"#E8EEF8",muted:"#8FA6C9",line:"#2F4F86",lbbg:"rgba(8,18,40,.84)",lbink:"#E8EEF8",
-  wall:"#1C3560",wall2:"#172C54",trim:"#2A4A80",floor:"#22406F",floor2:"#2A4D84",desk:"#7A5230",deskTop:"#A9763F",frame:"#0E1D3B",screen:"#0A1830",lamp:"#F3C969",glow:.16,pot:"#B5533C",sky:"#0A1530",star:"#F3E3A0",wood:"#8A6038"},
+  wall:"#1C3560",wall2:"#172C54",trim:"#2A4A80",floor:"#22406F",floor2:"#2A4D84",desk:"#7A5230",deskTop:"#A9763F",frame:"#0E1D3B",screen:"#0A1830",lamp:"#F3C969",glow:.16,pot:"#B5533C",skyc:"#0A1530",star:"#F3E3A0",wood:"#8A6038"},
  evening:{page:"#1B2A45",panel:"#26385A",panel2:"#34496F",ink:"#F3EEE2",muted:"#B5BFD0",line:"#51688F",lbbg:"rgba(25,36,60,.84)",lbink:"#F6F1E6",
-  wall:"#41567C",wall2:"#394D72",trim:"#566E98",floor:"#5A6A86",floor2:"#66779A",desk:"#8A5E36",deskTop:"#BC8647",frame:"#24344F",screen:"#18253C",lamp:"#FFD27A",glow:.24,pot:"#C0603F",sky:"#2C3E66",star:"#FFE6A8",wood:"#9A6C40"},
+  wall:"#41567C",wall2:"#394D72",trim:"#566E98",floor:"#5A6A86",floor2:"#66779A",desk:"#8A5E36",deskTop:"#BC8647",frame:"#24344F",screen:"#18253C",lamp:"#FFD27A",glow:.24,pot:"#C0603F",skyc:"#2C3E66",star:"#FFE6A8",wood:"#9A6C40"},
  day:{gold:"#9A7208",red:"#B8392C",teal:"#2A7F66",sky:"#3C74B0",jade:"#2F6F5E",page:"#F4EFE4",panel:"#FFFCF5",panel2:"#E8F0EA",ink:"#1B365D",muted:"#5B6F8F",line:"#B8C9BF",lbbg:"rgba(255,252,245,.92)",lbink:"#1B365D",
-  wall:"#CFE3DC",wall2:"#BFD8D0",trim:"#A9C7BC",floor:"#EADFC4",floor2:"#DDCFAA",desk:"#B98A55",deskTop:"#D9AE72",frame:"#8CA7B8",screen:"#E9F3F7",lamp:"#F0C75A",glow:.0,pot:"#C0603F",sky:"#B7DAEA",star:"#FFFFFF",wood:"#C79B63"}
+  wall:"#CFE3DC",wall2:"#BFD8D0",trim:"#A9C7BC",floor:"#EADFC4",floor2:"#DDCFAA",desk:"#B98A55",deskTop:"#D9AE72",frame:"#8CA7B8",screen:"#E9F3F7",lamp:"#F0C75A",glow:.0,pot:"#C0603F",skyc:"#B7DAEA",star:"#FFFFFF",wood:"#C79B63"}
 };
 let themeMode=(/[?&]theme=(day|evening|night)/.exec(location.search)||[])[1]||localStorage.getItem("hallTheme")||"auto",TH=THEMES.night,thName="night";
 const sydHour=()=>+new Intl.DateTimeFormat("en-GB",{timeZone:"Australia/Sydney",hour:"2-digit",hour12:false}).format(new Date())%24;
@@ -216,9 +216,9 @@ const DECOR={
   r(Math.round(W*.58)-3,wh-28,7,8,"#C23A2B");r(Math.round(W*.58)-2,wh-30,5,2,TH.lamp);r(Math.round(W*.58)-1,wh-20,3,2,TH.lamp);
   plant(r,Math.round(W*.94),wh+8);},
  star(r,W,H){const wh=base(r,W,H);lamp(r,Math.round(W*.14),8);
-  const x0=Math.round(W*.22),x1=Math.round(W*.78);r(x0-1,10,x1-x0+2,wh-15,TH.trim);r(x0,11,x1-x0,wh-17,TH.sky);
+  const x0=Math.round(W*.22),x1=Math.round(W*.78);r(x0-1,10,x1-x0+2,wh-15,TH.trim);r(x0,11,x1-x0,wh-17,TH.skyc);
   const rnd=seeded(9);for(let i=0;i<22;i++)r(x0+2+rnd()*(x1-x0-4),12+rnd()*(wh-22),1,1,TH.star);
-  r(x1-9,15,6,6,TH.lamp);r(x1-7,14,5,6,TH.sky);   // 新月
+  r(x1-9,15,6,6,TH.lamp);r(x1-7,14,5,6,TH.skyc);   // 新月
   r(Math.round(W*.5),11,1,wh-17,TH.trim);
   const tx=Math.round(W*.88);r(tx-5,wh-14,10,3,TH.frame);r(tx-1,wh-10,2,9,TH.frame);r(tx-6,wh-17,10,3,"#C9A227");},
  rev(r,W,H){const wh=base(r,W,H);lamp(r,Math.round(W*.5),8);
@@ -233,7 +233,7 @@ const DECOR={
   const tx=Math.round(W*.16);r(tx,y0+2,2,fy-y0-2,TH.line);r(tx+9,y0+2,2,fy-y0-2,TH.line);for(let y=y0+6;y<fy;y+=6){r(tx,y,11,1,TH.line);}r(tx+10,y0+16,Math.round(cx-tx-14),2,TH.line);
   const kx=Math.round(W*.8);r(kx,fy-9,10,9,TH.wood);r(kx+1,fy-8,8,1,TH.deskTop);r(kx+3,fy-17,9,8,TH.wood);r(kx+4,fy-16,7,1,TH.deskTop);},
  lounge(r,W,H){const wh=base(r,W,H,.34);lamp(r,Math.round(W*.3),6);lamp(r,Math.round(W*.72),6);
-  const wx=Math.round(W*.42),ww=Math.round(W*.16);r(wx-1,8,ww+2,wh-12,TH.trim);r(wx,9,ww,wh-14,TH.sky);const rnd=seeded(3);for(let i=0;i<8;i++)r(wx+2+rnd()*(ww-4),10+rnd()*(wh-18),1,1,TH.star);r(wx+ww-8,12,5,5,TH.lamp);
+  const wx=Math.round(W*.42),ww=Math.round(W*.16);r(wx-1,8,ww+2,wh-12,TH.trim);r(wx,9,ww,wh-14,TH.skyc);const rnd=seeded(3);for(let i=0;i<8;i++)r(wx+2+rnd()*(ww-4),10+rnd()*(wh-18),1,1,TH.star);r(wx+ww-8,12,5,5,TH.lamp);
   const sx=Math.round(W*.2);r(sx,wh-5,Math.round(W*.16),8,"#2F8F70");r(sx-2,wh-8,4,11,"#256F58");r(sx+Math.round(W*.16)-2,wh-8,4,11,"#256F58");r(sx+2,wh-8,Math.round(W*.16)-4,4,"#3FAE8A");
   book(r,Math.round(W*.04),6,Math.round(W*.1),wh-10);r(Math.round(W*.04),wh-6,Math.round(W*.1),2,TH.desk);
   plant(r,Math.round(W*.93),wh+14);plant(r,Math.round(W*.62),wh+8);
