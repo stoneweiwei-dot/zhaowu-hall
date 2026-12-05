@@ -1,5 +1,21 @@
 import React, { useEffect, useRef, useState } from 'react';
 import bgUrl from "./assets/00a7bd1d3c109b28-bg-pavilion.png";
+import imgBaize from "./assets/chars/baize.webp";
+import imgCodex from "./assets/chars/codex.webp";
+import imgAntigravity from "./assets/chars/antigravity.webp";
+import imgGemini from "./assets/chars/gemini.webp";
+import imgWorkbuddy from "./assets/chars/workbuddy.webp";
+import imgMetaai from "./assets/chars/metaai.webp";
+import imgAbiu from "./assets/chars/abiu.webp";
+
+const CHAR_IMG: Record<string, string> = {
+  baize: imgBaize,
+  codex: imgCodex,
+  antigravity: imgAntigravity,
+  gemini: imgGemini,
+  workbuddy: imgWorkbuddy,
+  metaai: imgMetaai,
+};
 
 const DATA = {
   updatedAt: "06:53",
@@ -70,153 +86,22 @@ const EMPTY: MuseData = { updatedAt: "", latest: [{ time: "", text: "" }], needY
 
 
 const POS: Record<string, { left: string; top: string }> = {
-  metaai: { left: "48%", top: "18%" },
-  gemini: { left: "24%", top: "51%" },
-  codex: { left: "18%", top: "84%" },
-  antigravity: { left: "28%", top: "85%" },
-  baize: { left: "46%", top: "84%" },
+  metaai: { left: "45%", top: "24.8%" },
+  gemini: { left: "30%", top: "59.5%" },
+  codex: { left: "20.5%", top: "87.5%" },
+  antigravity: { left: "29.5%", top: "87.5%" },
+  baize: { left: "46%", top: "86%" },
   workbuddy: { left: "79%", top: "90%" },
 };
 
-function Face({ cx = 45 }: { cx?: number }) {
-  return (
-    <g>
-      <ellipse cx={cx - 20} cy={42} rx={5.2} ry="3" fill="#f2a49a" opacity=".8" />
-      <ellipse cx={cx + 20} cy={42} rx={5.2} ry="3" fill="#f2a49a" opacity=".8" />
-      <ellipse cx={cx - 11} cy={36} rx="3.3" ry="4" fill="#22392e" />
-      <ellipse cx={cx + 11} cy={36} rx="3.3" ry="4" fill="#22392e" />
-      <circle cx={cx - 9.8} cy={34.4} r="1.25" fill="#fff" />
-      <circle cx={cx + 12.2} cy={34.4} r="1.25" fill="#fff" />
-      <path d={`M ${cx - 15} 28 Q ${cx - 11} 25.5 ${cx - 7} 28`} fill="none" stroke="#8a4b2d" strokeWidth="1.1" strokeLinecap="round" />
-      <path d={`M ${cx + 7} 28 Q ${cx + 11} 25.5 ${cx + 15} 28`} fill="none" stroke="#8a4b2d" strokeWidth="1.1" strokeLinecap="round" />
-      <path d={`M ${cx - 5} 46 Q ${cx} 50 ${cx + 5} 46`} fill="none" stroke="#8a4b2d" strokeWidth="1.5" strokeLinecap="round" />
-      <path d={`M ${cx - 1.5} 40 Q ${cx} 42 ${cx + 1.5} 40`} fill="none" stroke="#d9b78f" strokeWidth="1" strokeLinecap="round" />
-    </g>
-  );
-}
-
 function AgentFigure({ agent }: { agent: Agent }) {
-  const isBaize = agent.id === "baize";
-  const isCodex = agent.id === "codex";
-  const isAnti = agent.id === "antigravity";
-  const isGemini = agent.id === "gemini";
-  const isBuddy = agent.id === "workbuddy";
-  const robe = isBaize ? "#fffaf0" : isCodex ? "#2f6b55" : isAnti ? "#bf3b2c" : isGemini ? "#fff6d8" : isBuddy ? "#2f6b55" : "#a9cfc3";
-  const robeDark = isBaize ? "#e8dcb8" : isCodex ? "#173f31" : isAnti ? "#8e241a" : isGemini ? "#c69a2b" : isBuddy ? "#bf3b2c" : "#6fa99a";
-  const hair = isGemini ? "#6a4b18" : isAnti ? "#173f31" : "#22392e";
-  return (
-    <svg viewBox="0 0 90 120" className="block h-full w-auto drop-shadow-[0_3px_2px_rgba(23,63,49,.18)]" role="img" aria-label={agent.name}>
-      {isAnti && (
-        <g fill="#f0d67c" stroke="#c69a2b" strokeWidth=".7">
-          <path d="M6 12 L8 18 L14 18 L9 21 L11 27 L6 23 L1 27 L3 21 L-2 18 L4 18 Z" transform="translate(2,0)" />
-          <path d="M76 6 L78 11 L83 11 L79 14 L80 19 L76 16 L72 19 L73 14 L69 11 L74 11 Z" />
-          <circle cx="84" cy="34" r="2.4" /><circle cx="4" cy="42" r="1.8" />
-        </g>
-      )}
-      {/* hair back / accessories */}
-      {isBaize && (
-        <g stroke="#c69a2b" strokeWidth="2.2" strokeLinecap="round" fill="#fffaf0">
-          <path d="M32 22 Q26 8 34 10 Q31 16 34 20 Z" /><path d="M58 22 Q64 8 56 10 Q59 16 56 20 Z" />
-          <circle cx="34" cy="10" r="2.4" fill="#f0d67c" /><circle cx="56" cy="10" r="2.4" fill="#f0d67c" />
-        </g>
-      )}
-      {isGemini && (
-        <g fill="#c69a2b">
-          <circle cx="24" cy="14" r="8" /><circle cx="66" cy="14" r="8" />
-          <circle cx="24" cy="14" r="3" fill="#fffaf0" /><circle cx="66" cy="14" r="3" fill="#fffaf0" />
-          <circle cx="24" cy="14" r="1.2" fill="#bf3b2c" /><circle cx="66" cy="14" r="1.2" fill="#bf3b2c" />
-        </g>
-      )}
-      {isCodex && <path d="M20 26 Q45 6 70 26 L70 16 Q45 -2 20 16 Z" fill="#173f31" />}
-      {isBuddy && <path d="M24 16 Q45 4 66 16 L66 10 Q45 -2 24 10 Z" fill="#173f31" />}
-      {/* head */}
-      <circle cx="45" cy="35" r="28" fill="#ffe9c9" stroke="#d9b78f" strokeWidth="1" />
-      <path d={`M19 33 Q20 12 45 11 Q70 12 71 33 Q68 21 59 17 Q64 27 59 27 Q56 15 45 14 Q34 15 31 27 Q26 27 31 17 Q22 21 19 33 Z`} fill={hair} />
-      {isBaize && <circle cx="45" cy="13" r="3.6" fill="#c69a2b" stroke="#8a6b17" strokeWidth=".7" />}
-      {isGemini && <path d="M39 10 Q45 5 51 10 Q45 13 39 10 Z" fill="#bf3b2c" />}
-      <Face />
-      {/* robe */}
-      <path d="M28 62 Q45 54 62 62 L70 102 Q45 110 20 102 Z" fill={robe} stroke={robeDark} strokeWidth="1.4" />
-      <path d="M45 60 L36 71 L45 80 L54 71 Z" fill={robeDark} opacity=".92" />
-      <path d="M45 60 L45 80" stroke="#f0d67c" strokeWidth="1" />
-      <path d="M28 76 Q45 84 62 76" fill="none" stroke="#c69a2b" strokeWidth="1.6" />
-      <path d="M32 84 Q45 90 58 84" fill="none" stroke={robeDark} strokeWidth="1" opacity=".6" />
-      {/* belt */}
-      <path d="M22 88 Q45 96 68 88 L68 93 Q45 101 22 93 Z" fill={robeDark} />
-      <circle cx="45" cy="92" r="3.2" fill="#f0d67c" stroke="#c69a2b" strokeWidth=".8" />
-      {/* pattern dots */}
-      <g fill="#c69a2b" opacity={isGemini ? ".9" : ".65"}>
-        <circle cx="31" cy="70" r="1.3" /><circle cx="59" cy="70" r="1.3" /><circle cx="31" cy="81" r="1.1" /><circle cx="59" cy="81" r="1.1" />
-      </g>
-      {isBaize && (
-        <g>
-          <circle cx="45" cy="68" r="4.2" fill="#f0d67c" stroke="#c69a2b" strokeWidth="1" />
-          <circle cx="45" cy="68" r="1.6" fill="#bf3b2c" />
-          <path d="M38 98 Q45 102 52 98" fill="none" stroke="#c69a2b" strokeWidth="1.2" />
-        </g>
-      )}
-      {/* sleeves + props */}
-      {isCodex && (
-        <g>
-          <rect x="58" y="66" width="15" height="26" rx="3" fill="#f1e7c8" stroke="#c69a2b" strokeWidth="1" />
-          <path d="M61 71 H70 M61 76 H70 M61 81 H68" stroke="#2f6b55" strokeWidth="1.2" />
-          <circle cx="45" cy="100" r="2.6" fill="#bf3b2c" />
-        </g>
-      )}
-      {isAnti && (
-        <g fill="#f0d67c" stroke="#c69a2b" strokeWidth=".6">
-          <circle cx="68" cy="72" r="4" /><circle cx="22" cy="72" r="3" />
-        </g>
-      )}
-      {isGemini && <g fill="#bf3b2c"><circle cx="31" cy="78" r="2.2" /><circle cx="59" cy="78" r="2.2" /></g>}
-      {isBuddy && (
-        <g>
-          <line x1="64" y1="100" x2="64" y2="56" stroke="#8a6b17" strokeWidth="2" />
-          <path d="M64 56 L81 63 L64 70 Z" fill="#bf3b2c" />
-          <circle cx="72" cy="63" r="1.6" fill="#f0d67c" />
-        </g>
-      )}
-      {agent.id === "metaai" && (
-        <g>
-          <rect x="58" y="64" width="22" height="9" rx="4.5" fill="#173f31" transform="rotate(-14 69 68)" />
-          <circle cx="80" cy="60" r="5.4" fill="#f0d67c" stroke="#c69a2b" strokeWidth="1" />
-          <line x1="66" y1="74" x2="62" y2="86" stroke="#8a6b17" strokeWidth="2" />
-        </g>
-      )}
-      {/* shoes */}
-      <path d="M28 104 Q34 110 40 106 L40 102 L28 102 Z" fill="#173f31" />
-      <path d="M62 104 Q56 110 50 106 L50 102 L62 102 Z" fill="#173f31" />
-    </svg>
-  );
+  const src = CHAR_IMG[agent.id];
+  if (!src) return null;
+  return <img src={src} alt={agent.name} className="block h-full w-auto max-w-none object-contain object-bottom drop-shadow-[0_3px_2px_rgba(23,63,49,.18)]" draggable={false} />;
 }
 
 function CatFigure() {
-  return (
-    <svg viewBox="0 0 92 92" className="block h-full w-auto drop-shadow-[0_3px_2px_rgba(23,63,49,.18)]" role="img" aria-label="阿 biu">
-      <g className="cat-tail">
-        <path d="M14 68 Q2 66 6 50 Q9 38 20 42" fill="none" stroke="#7d90a0" strokeWidth="9" strokeLinecap="round" />
-        <path d="M6 50 Q9 38 20 42" fill="none" stroke="#9db0bf" strokeWidth="3.4" strokeLinecap="round" />
-      </g>
-      <ellipse cx="46" cy="74" rx="29" ry="14" fill="#8498a8" />
-      <path d="M20 32 L16 10 L34 21 Z" fill="#7d90a0" /><path d="M72 32 L76 10 L58 21 Z" fill="#7d90a0" />
-      <path d="M23 28 L22 18 L30 23 Z" fill="#f2b8b0" /><path d="M69 28 L70 18 L62 23 Z" fill="#f2b8b0" />
-      <circle cx="46" cy="38" r="27" fill="#8b9dab" />
-      <ellipse cx="46" cy="42" rx="20" ry="17" fill="#a7b8c4" />
-      <ellipse cx="33" cy="37" rx="5.6" ry="6.4" fill="#f0a83c" stroke="#7a4b10" strokeWidth=".8" />
-      <ellipse cx="59" cy="37" rx="5.6" ry="6.4" fill="#f0a83c" stroke="#7a4b10" strokeWidth=".8" />
-      <circle cx="33" cy="37" r="2.1" fill="#22392e" /><circle cx="59" cy="37" r="2.1" fill="#22392e" />
-      <circle cx="34" cy="35" r="1.1" fill="#fff" /><circle cx="60" cy="35" r="1.1" fill="#fff" />
-      <ellipse cx="24" cy="47" rx="4.2" ry="2.8" fill="#f0a8a0" opacity=".85" /><ellipse cx="68" cy="47" rx="4.2" ry="2.8" fill="#f0a8a0" opacity=".85" />
-      <path d="M42 46 L46 49 L50 46" fill="#e9a09a" stroke="#5b3a2d" strokeWidth=".8" />
-      <path d="M40 53 Q46 57 52 53" fill="none" stroke="#5b3a2d" strokeWidth="1.4" strokeLinecap="round" />
-      <path d="M18 40 Q10 42 5 38 M74 40 Q82 42 87 38 M19 46 Q12 47 7 45 M73 46 Q80 47 85 45" stroke="#e8eef2" strokeWidth="1.2" strokeLinecap="round" fill="none" />
-      <path d="M34 12 L38 3 L46 9 L54 3 L58 12 L58 16 L34 16 Z" fill="#c69a2b" stroke="#8a6b17" strokeWidth=".8" />
-      <circle cx="46" cy="11" r="1.8" fill="#bf3b2c" />
-      <path d="M28 62 Q46 70 64 62 L64 67 Q46 75 28 67 Z" fill="#bf3b2c" />
-      <circle cx="46" cy="71" r="2.8" fill="#f0d67c" stroke="#c69a2b" />
-      <ellipse cx="32" cy="74" rx="5" ry="4" fill="#a7b8c4" /><ellipse cx="60" cy="74" rx="5" ry="4" fill="#a7b8c4" />
-    </svg>
-  );
+  return <img src={imgAbiu} alt="阿 biu" className="block h-full w-auto max-w-none object-contain object-bottom drop-shadow-[0_3px_2px_rgba(23,63,49,.18)]" draggable={false} />;
 }
 
 function ScrollCard({ children, onClose, label }: { children: React.ReactNode; onClose: () => void; label: string }) {
@@ -312,18 +197,18 @@ export default function App() {
             if (!p) return null;
             return (
               <div key={agent.id} className="breathe absolute z-10" style={{ left: p.left, top: p.top }}>
-                <button onClick={() => setSelected(agent)} aria-label={`查看${agent.name}`} className="relative block h-[64px] w-[64px] active:scale-95 sm:h-[74px] sm:w-[74px]">
+                <button onClick={() => setSelected(agent)} aria-label={`查看${agent.name}`} className="relative block h-[128px] w-auto active:scale-95 sm:h-[148px]">
                   <span className="absolute -bottom-1 left-1/2 h-[6px] w-[78%] -translate-x-1/2 rounded-[50%] bg-[#173f31]/20 blur-[2px]" />
-                  <span className="relative block h-full w-full"><AgentFigure agent={agent} /></span>
+                  <span className="relative block h-full w-auto"><AgentFigure agent={agent} /></span>
                   <span className="absolute -bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-[#c69a2b]/60 bg-[#fffaf0]/90 px-1.5 py-px text-[9px] font-bold text-[#173f31]">{agent.name}</span>
                 </button>
               </div>
             );
           })}
           <div className="breathe absolute z-10" style={{ left: "56%", top: "86%" }}>
-            <div className="relative h-[56px] w-[56px] sm:h-[64px] sm:w-[64px]">
+            <div className="relative h-[112px] w-auto sm:h-[128px]">
               <span className="absolute -bottom-1 left-1/2 h-[6px] w-[86%] -translate-x-1/2 rounded-[50%] bg-[#173f31]/20 blur-[2px]" />
-              <span className="relative block h-full w-full"><CatFigure /></span>
+              <span className="relative block h-full w-auto"><CatFigure /></span>
               <span className="absolute -bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-[#c69a2b]/60 bg-[#fffaf0]/90 px-1.5 py-px text-[9px] font-bold text-[#173f31]">阿 biu</span>
             </div>
           </div>
@@ -333,7 +218,7 @@ export default function App() {
       {selected && (
         <ScrollCard onClose={() => setSelected(null)} label={`${selected.name}任務`}>
           <div className="flex items-center gap-3 pl-8 pt-1">
-            <span className="h-[64px] w-[48px] shrink-0"><AgentFigure agent={selected} /></span>
+            <span className="h-[72px] w-auto shrink-0"><AgentFigure agent={selected} /></span>
             <div className="min-w-0">
               <div className="font-song text-[18px] font-black text-[#173f31]">{selected.name}</div>
               <p className="mt-1 text-[13px] leading-5 text-[#6c6248] [overflow-wrap:anywhere]">{selected.name} · {selected.task}</p>
