@@ -1,0 +1,145 @@
+{
+  "updatedAt": "2026-12-05T04:01:15.271Z",
+  "source": "cron",
+  "release": {
+    "sha": "a8642328a2ccc20f776c87b2377db59476ebd4f2",
+    "builtAt": "2026-12-04T19:53:36.644Z",
+    "mainSha": "a8642328a2ccc20f776c87b2377db59476ebd4f2",
+    "inSync": true
+  },
+  "chars": {
+    "白澤仙君": {
+      "doing": "派工中",
+      "state": "work"
+    },
+    "Codex": {
+      "doing": "等命",
+      "state": "nap"
+    },
+    "Antigravity": {
+      "doing": "等命",
+      "state": "nap"
+    },
+    "Gemini": {
+      "doing": "等命",
+      "state": "nap"
+    },
+    "ChatGPT": {
+      "doing": "等命 · 12/26 停用",
+      "state": "nap"
+    },
+    "DeepSeek": {
+      "doing": "等命",
+      "state": "nap"
+    },
+    "元寶": {
+      "doing": "等命",
+      "state": "nap"
+    },
+    "Meta AI": {
+      "doing": "等命",
+      "state": "nap"
+    },
+    "WorkBuddy": {
+      "doing": "等命",
+      "state": "nap"
+    },
+    "Manus": {
+      "doing": "等命 · 剩 279 點",
+      "state": "nap"
+    },
+    "IMA": {
+      "doing": "等命",
+      "state": "nap"
+    },
+    "Kimi": {
+      "doing": "登入過期，待命",
+      "state": "nap"
+    },
+    "Grok": {
+      "doing": "等命",
+      "state": "nap"
+    },
+    "Arena": {
+      "doing": "等命",
+      "state": "nap"
+    },
+    "Venice": {
+      "doing": "額度 0，備援停用",
+      "state": "low"
+    },
+    "扣子": {
+      "doing": "待入職",
+      "state": "pending"
+    },
+    "千問": {
+      "doing": "待入職",
+      "state": "pending"
+    },
+    "智譜清言": {
+      "doing": "待入職",
+      "state": "pending"
+    }
+  },
+  "needs": [],
+  "checks": {
+    "total": 10,
+    "ok": 7,
+    "fail": 3,
+    "pending": 0,
+    "sha": "a864232"
+  },
+  "feed": [
+    {
+      "at": "2026-12-04T19:53:36.644Z",
+      "kind": "deploy",
+      "text": "網站上線 a864232（與 main 同步）"
+    },
+    {
+      "at": "2026-12-04T19:51:34Z",
+      "kind": "merge",
+      "text": "已合併 #1202：登入框改半透明毛玻璃，融進背景（樣貌待 Stone 確認）"
+    },
+    {
+      "at": "2026-12-04T19:50:59Z",
+      "kind": "merge",
+      "text": "已合併 #1222：首頁加上藏書套裝購買按鈕，webhook 放寬直連單檢查"
+    },
+    {
+      "at": "2026-12-04T14:00:25Z",
+      "kind": "merge",
+      "text": "已合併 #1221：Resend 召回信（選填同意、D1/D3/D7、退訂端點；…"
+    },
+    {
+      "at": "2026-12-04T13:53:19Z",
+      "kind": "merge",
+      "text": "已合併 #1220：定價頁補交付物、計算依據與重開報告說明（只補文字，不改價）"
+    },
+    {
+      "at": "2026-12-04T13:38:46Z",
+      "kind": "merge",
+      "text": "已合併 #1218：解鎖前加「先給甜頭」區塊（免費結論、目錄、模糊預覽、樣本連結…"
+    },
+    {
+      "at": "2026-12-04T11:12:53Z",
+      "kind": "merge",
+      "text": "已合併 #1219：付費漏斗五步埋點（進站/送出/命盤/解鎖/付款）與寄信現況盤…"
+    },
+    {
+      "at": "2026-12-03T00:08:31Z",
+      "kind": "pr",
+      "text": "草稿 PR #1206 開啟：手機首頁 LCP 預載與送出後模組延後載入（草稿，待確認不合…"
+    },
+    {
+      "at": "2026-12-02T22:59:47Z",
+      "kind": "pr",
+      "text": "草稿 PR #1205 開啟：貼卡片外觀項（樣貌，待 Stone 確認，勿自動合併）"
+    }
+  ],
+  "activity": [
+    "網站上線 a864232（與 main 同步）",
+    "已合併 #1202：登入框改半透明毛玻璃，融進背景（樣貌待 Stone 確認）",
+    "已合併 #1222：首頁加上藏書套裝購買按鈕，webhook 放寬直連單檢查",
+    "已合併 #1221：Resend 召回信（選填同意、D1/D3/D7、退訂端點；…"
+  ]
+}
