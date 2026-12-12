@@ -1,0 +1,135 @@
+{
+  "updatedAt": "2026-12-12T08:28:37.397Z",
+  "source": "cron",
+  "release": {
+    "sha": "4106ddbeecd6efba218da4f8382807b486051f62",
+    "builtAt": "2026-12-12T01:51:54.349Z",
+    "mainSha": "4106ddbeecd6efba218da4f8382807b486051f62",
+    "inSync": true
+  },
+  "chars": {
+    "白澤仙君": {
+      "doing": "等你合併 2 件",
+      "state": "work"
+    },
+    "Codex": {
+      "doing": "PR #1206 等你合併",
+      "state": "review"
+    },
+    "Antigravity": {
+      "doing": "等命",
+      "state": "nap"
+    },
+    "Gemini": {
+      "doing": "等命",
+      "state": "nap"
+    },
+    "ChatGPT": {
+      "doing": "等命 · 12/26 停用",
+      "state": "nap"
+    },
+    "DeepSeek": {
+      "doing": "等命",
+      "state": "nap"
+    },
+    "元寶": {
+      "doing": "等命",
+      "state": "nap"
+    },
+    "Meta AI": {
+      "doing": "等命",
+      "state": "nap"
+    },
+    "WorkBuddy": {
+      "doing": "等命",
+      "state": "nap"
+    },
+    "Manus": {
+      "doing": "等命 · 剩 279 點",
+      "state": "nap"
+    },
+    "IMA": {
+      "doing": "等命",
+      "state": "nap"
+    },
+    "Kimi": {
+      "doing": "登入過期，待命",
+      "state": "nap"
+    },
+    "Grok": {
+      "doing": "等命",
+      "state": "nap"
+    },
+    "Arena": {
+      "doing": "等命",
+      "state": "nap"
+    },
+    "Venice": {
+      "doing": "額度 0，備援停用",
+      "state": "low"
+    },
+    "扣子": {
+      "doing": "待入職",
+      "state": "pending"
+    },
+    "千問": {
+      "doing": "待入職",
+      "state": "pending"
+    },
+    "智譜清言": {
+      "doing": "待入職",
+      "state": "pending"
+    }
+  },
+  "needs": [
+    {
+      "kind": "pr",
+      "title": "PR #1206 等你合併",
+      "detail": "手機首頁 LCP 預載與送出後模組延後載入（草稿，待確認不合併）",
+      "at": "2026-12-03T00:08:31Z",
+      "url": "https://github.com/stoneweiwei-dot/zhaowu/pull/1206"
+    },
+    {
+      "kind": "pr",
+      "title": "PR #1232 等你合併",
+      "detail": "公開《昭梧・黃泉紀》卷一前三章",
+      "at": "2026-12-07T10:20:50Z",
+      "url": "https://github.com/stoneweiwei-dot/zhaowu/pull/1232"
+    }
+  ],
+  "checks": {
+    "total": 7,
+    "ok": 5,
+    "fail": 2,
+    "pending": 0,
+    "sha": "4106ddb"
+  },
+  "feed": [
+    {
+      "at": "2026-12-12T01:51:54.349Z",
+      "kind": "deploy",
+      "text": "網站上線 4106ddb（與 main 同步）"
+    },
+    {
+      "at": "2026-12-08T16:15:56Z",
+      "kind": "pr",
+      "text": "草稿 PR #1251 開啟：修正紫微出生時間、大限流年與證據邊界"
+    },
+    {
+      "at": "2026-12-07T10:20:50Z",
+      "kind": "pr",
+      "text": "PR #1232 開啟：公開《昭梧・黃泉紀》卷一前三章"
+    },
+    {
+      "at": "2026-12-03T00:08:31Z",
+      "kind": "pr",
+      "text": "PR #1206 開啟：手機首頁 LCP 預載與送出後模組延後載入（草稿，待確認不合…"
+    }
+  ],
+  "activity": [
+    "網站上線 4106ddb（與 main 同步）",
+    "草稿 PR #1251 開啟：修正紫微出生時間、大限流年與證據邊界",
+    "PR #1232 開啟：公開《昭梧・黃泉紀》卷一前三章",
+    "PR #1206 開啟：手機首頁 LCP 預載與送出後模組延後載入（草稿，待確認不合…"
+  ]
+}
