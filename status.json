@@ -1,0 +1,116 @@
+{
+  "updatedAt": "2026-12-19T15:58:17.786Z",
+  "source": "cron",
+  "release": {
+    "sha": "816fc8138ec5ad12b5506dd34bf9c1953cdb50ca",
+    "builtAt": "2026-12-18T23:37:29.656Z",
+    "mainSha": "816fc8138ec5ad12b5506dd34bf9c1953cdb50ca",
+    "inSync": true
+  },
+  "chars": {
+    "白澤仙君": {
+      "doing": "等你合併 1 件",
+      "state": "work"
+    },
+    "Codex": {
+      "doing": "開 PR #1362 夜色系列對比、訪客主題切換與…",
+      "state": "work"
+    },
+    "Antigravity": {
+      "doing": "等命",
+      "state": "nap"
+    },
+    "Gemini": {
+      "doing": "等命",
+      "state": "nap"
+    },
+    "ChatGPT": {
+      "doing": "等命 · 12/26 停用",
+      "state": "nap"
+    },
+    "DeepSeek": {
+      "doing": "等命",
+      "state": "nap"
+    },
+    "元寶": {
+      "doing": "等命",
+      "state": "nap"
+    },
+    "Meta AI": {
+      "doing": "等命",
+      "state": "nap"
+    },
+    "WorkBuddy": {
+      "doing": "等命",
+      "state": "nap"
+    },
+    "Manus": {
+      "doing": "等命 · 剩 279 點",
+      "state": "nap"
+    },
+    "IMA": {
+      "doing": "等命",
+      "state": "nap"
+    },
+    "Kimi": {
+      "doing": "登入過期，待命",
+      "state": "nap"
+    },
+    "Grok": {
+      "doing": "等命",
+      "state": "nap"
+    },
+    "Arena": {
+      "doing": "等命",
+      "state": "nap"
+    },
+    "Venice": {
+      "doing": "額度 0，備援停用",
+      "state": "low"
+    },
+    "扣子": {
+      "doing": "待入職",
+      "state": "pending"
+    },
+    "千問": {
+      "doing": "待入職",
+      "state": "pending"
+    },
+    "智譜清言": {
+      "doing": "待入職",
+      "state": "pending"
+    }
+  },
+  "needs": [
+    {
+      "kind": "pr",
+      "title": "PR #1362 等你合併",
+      "detail": "夜色系列對比、訪客主題切換與宋代首頁收斂調整",
+      "at": "2026-12-19T13:21:33Z",
+      "url": "https://github.com/stoneweiwei-dot/zhaowu/pull/1362"
+    }
+  ],
+  "checks": {
+    "total": 12,
+    "ok": 8,
+    "fail": 4,
+    "pending": 0,
+    "sha": "816fc81"
+  },
+  "feed": [
+    {
+      "at": "2026-12-19T13:21:33Z",
+      "kind": "pr",
+      "text": "PR #1362 開啟：夜色系列對比、訪客主題切換與宋代首頁收斂調整"
+    },
+    {
+      "at": "2026-12-18T23:37:29.656Z",
+      "kind": "deploy",
+      "text": "網站上線 816fc81（與 main 同步）"
+    }
+  ],
+  "activity": [
+    "PR #1362 開啟：夜色系列對比、訪客主題切換與宋代首頁收斂調整",
+    "網站上線 816fc81（與 main 同步）"
+  ]
+}
