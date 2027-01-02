@@ -1,0 +1,212 @@
+{
+  "updatedAt": "2027-01-02T10:13:55.035Z",
+  "source": "cron",
+  "release": {
+    "sha": "578705cc8d0e6c5e68dcb5fa2bd8f566e97fddcc",
+    "builtAt": "2027-01-02T00:44:49.070Z",
+    "mainSha": "578705cc8d0e6c5e68dcb5fa2bd8f566e97fddcc",
+    "inSync": true
+  },
+  "chars": {
+    "白澤仙君": {
+      "doing": "等你合併 8 件",
+      "state": "work"
+    },
+    "Codex": {
+      "doing": "PR #1425 等你合併",
+      "state": "review"
+    },
+    "Antigravity": {
+      "doing": "等命",
+      "state": "nap"
+    },
+    "Gemini": {
+      "doing": "等命",
+      "state": "nap"
+    },
+    "ChatGPT": {
+      "doing": "等命 · 12/26 停用",
+      "state": "nap"
+    },
+    "DeepSeek": {
+      "doing": "等命",
+      "state": "nap"
+    },
+    "元寶": {
+      "doing": "等命",
+      "state": "nap"
+    },
+    "Meta AI": {
+      "doing": "等命",
+      "state": "nap"
+    },
+    "WorkBuddy": {
+      "doing": "等命",
+      "state": "nap"
+    },
+    "Manus": {
+      "doing": "等命 · 剩 279 點",
+      "state": "nap"
+    },
+    "IMA": {
+      "doing": "等命",
+      "state": "nap"
+    },
+    "Kimi": {
+      "doing": "登入過期，待命",
+      "state": "nap"
+    },
+    "Grok": {
+      "doing": "等命",
+      "state": "nap"
+    },
+    "Arena": {
+      "doing": "等命",
+      "state": "nap"
+    },
+    "Venice": {
+      "doing": "額度 0，備援停用",
+      "state": "low"
+    },
+    "扣子": {
+      "doing": "待入職",
+      "state": "pending"
+    },
+    "千問": {
+      "doing": "待入職",
+      "state": "pending"
+    },
+    "智譜清言": {
+      "doing": "待入職",
+      "state": "pending"
+    }
+  },
+  "needs": [
+    {
+      "kind": "pr",
+      "title": "PR #1425 等你合併",
+      "detail": "生命靈數付費命書補滿（生日數、個人年、挑戰與高峰）",
+      "at": "2027-01-02T03:53:48Z",
+      "url": "https://github.com/stoneweiwei-dot/zhaowu/pull/1425"
+    },
+    {
+      "kind": "pr",
+      "title": "PR #1424 等你合併",
+      "detail": "一掌經付費命書補滿（四宮合論、六道比例、日時宮）",
+      "at": "2027-01-02T03:35:33Z",
+      "url": "https://github.com/stoneweiwei-dot/zhaowu/pull/1424"
+    },
+    {
+      "kind": "pr",
+      "title": "PR #1423 等你合併",
+      "detail": "西洋占星付費命書補滿（命主星、宮主飛宮、實算行運）",
+      "at": "2027-01-02T03:21:52Z",
+      "url": "https://github.com/stoneweiwei-dot/zhaowu/pull/1423"
+    },
+    {
+      "kind": "pr",
+      "title": "PR #1422 等你合併",
+      "detail": "印度占星付費命書補滿（Lagna、Dasha、D-9、Yogas）",
+      "at": "2027-01-02T02:48:11Z",
+      "url": "https://github.com/stoneweiwei-dot/zhaowu/pull/1422"
+    },
+    {
+      "kind": "pr",
+      "title": "PR #1421 等你合併",
+      "detail": "七政四餘補滿（二十八宿度、命度身度、四餘入文）",
+      "at": "2027-01-02T02:12:53Z",
+      "url": "https://github.com/stoneweiwei-dot/zhaowu/pull/1421"
+    },
+    {
+      "kind": "pr",
+      "title": "PR #1420 等你合併",
+      "detail": "紫微付費命書補滿（命身格局、三方四正、大限流年）",
+      "at": "2027-01-02T01:46:37Z",
+      "url": "https://github.com/stoneweiwei-dot/zhaowu/pull/1420"
+    },
+    {
+      "kind": "pr",
+      "title": "PR #1419 等你合併",
+      "detail": "八字付費完整命書改為純子平個人化內容",
+      "at": "2027-01-02T01:21:03Z",
+      "url": "https://github.com/stoneweiwei-dot/zhaowu/pull/1419"
+    },
+    {
+      "kind": "pr",
+      "title": "PR #1417 等你合併",
+      "detail": "七卷算法四項已驗證錯誤（紫微大限、八字格局、一掌經缺時、起運進位）",
+      "at": "2027-01-02T00:36:23Z",
+      "url": "https://github.com/stoneweiwei-dot/zhaowu/pull/1417"
+    }
+  ],
+  "checks": {
+    "total": 10,
+    "ok": 6,
+    "fail": 4,
+    "pending": 0,
+    "sha": "578705c"
+  },
+  "feed": [
+    {
+      "at": "2027-01-02T03:53:48Z",
+      "kind": "pr",
+      "text": "PR #1425 開啟：生命靈數付費命書補滿（生日數、個人年、挑戰與高峰）"
+    },
+    {
+      "at": "2027-01-02T03:35:33Z",
+      "kind": "pr",
+      "text": "PR #1424 開啟：一掌經付費命書補滿（四宮合論、六道比例、日時宮）"
+    },
+    {
+      "at": "2027-01-02T03:21:52Z",
+      "kind": "pr",
+      "text": "PR #1423 開啟：西洋占星付費命書補滿（命主星、宮主飛宮、實算行運）"
+    },
+    {
+      "at": "2027-01-02T02:48:11Z",
+      "kind": "pr",
+      "text": "PR #1422 開啟：印度占星付費命書補滿（Lagna、Dasha、D-9、Yog…"
+    },
+    {
+      "at": "2027-01-02T00:44:49.070Z",
+      "kind": "deploy",
+      "text": "網站上線 578705c（與 main 同步）"
+    },
+    {
+      "at": "2027-01-02T00:44:23Z",
+      "kind": "merge",
+      "text": "已合併 #1418：靈魂開花測驗補 route-meta 修 live 404"
+    },
+    {
+      "at": "2027-01-01T23:58:50Z",
+      "kind": "merge",
+      "text": "已合併 #1414：靈魂開花十二花免費測驗上測驗板塊"
+    },
+    {
+      "at": "2027-01-01T23:58:47Z",
+      "kind": "merge",
+      "text": "已合併 #1415：十二長生 route-meta 補 fil 語系修 buil…"
+    },
+    {
+      "at": "2027-01-01T23:40:10Z",
+      "kind": "merge",
+      "text": "已合併 #1413：十二長生文章補 route-meta 與閱讀清單（修文章頁4…"
+    },
+    {
+      "at": "2027-01-01T23:34:03Z",
+      "kind": "merge",
+      "text": "已合併 #1412：知識庫新文章：十二長生（一顆種子的一圈旅程）三語＋種子金線循…"
+    },
+    {
+      "at": "2027-01-01T22:23:35Z",
+      "kind": "merge",
+      "text": "已合併 #1411：首頁丙火赫日雙鶴 hero 背景取代人物背影"
+    }
+  ],
+  "activity": [
+    "PR #1425 開啟：生命靈數付費命書補滿（生日數、個人年、挑戰與高峰）",
+    "PR #1424 開啟：一掌經付費命書補滿（四宮合論、六道比例、日時宮）",
+    "PR #1423 開啟：西洋占星付費命書補滿（命主星、宮主飛宮、實算行運）",
+    "PR #1422 開啟：印度占星付費命書補滿（Lagna、Dasha、D-9、Yog…"
+  ]
+}
